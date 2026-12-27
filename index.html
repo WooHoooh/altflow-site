@@ -1,0 +1,1259 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="AltFlow is an alternate spam helper for Geometry Dash. Spam at your trigger rate and AltFlow takes over at a steady rate you choose."
+    />
+    <meta name="theme-color" content="#f2eee5" />
+    <title>AltFlow — Click in sync.</title>
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&amp;family=Inter:wght@400&amp;family=Manrope:wght@400;600;700;800&amp;family=Space+Grotesk:wght@700&amp;family=Unbounded:wght@800&amp;display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" crossorigin src="/assets/index-GjgEIirc.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-_h4ZEbuU.css">
+  </head>
+  <body id="top">
+    <div class="signal-field" aria-hidden="true">
+      <canvas class="signal-field__canvas" data-signal-canvas></canvas>
+    </div>
+
+    <a class="skip-link" href="#main-content">Skip to content</a>
+
+    <header class="site-header" data-header>
+      <div class="nav shell">
+        <a class="brand" href="#top" aria-label="AltFlow home">
+          <picture class="brand-mark">
+            <source
+              type="image/webp"
+              srcset="/altflow-mark-96.webp 96w, /altflow-mark-192.webp 192w"
+              sizes="(max-width: 22.5rem) 38px, (max-width: 60rem) 42px, 46px"
+            />
+            <img
+              src="/altflow-mark.png"
+              alt=""
+              width="192"
+              height="192"
+              fetchpriority="high"
+            />
+          </picture>
+          <span class="brand-name">AltFlow</span>
+        </a>
+
+        <nav class="desktop-nav" aria-label="Primary navigation">
+          <ul class="nav-list">
+            <li>
+              <a class="nav-link" href="#how-it-works" data-nav-link="how-it-works">How it works</a>
+            </li>
+            <li>
+              <a class="nav-link" href="#features" data-nav-link="features">Features</a>
+            </li>
+            <li>
+              <a class="nav-link" href="#showcase" data-nav-link="showcase">Showcase</a>
+            </li>
+            <li>
+              <a class="nav-link" href="#download" data-nav-link="download">Download</a>
+            </li>
+          </ul>
+        </nav>
+
+        <div class="nav-actions">
+          <a
+            class="gh-link"
+            href="https://github.com/WooHoooh/alt-flow"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="AltFlow on GitHub (opens in a new tab)"
+          >
+            <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+              <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z" />
+            </svg>
+            <span>GitHub</span>
+          </a>
+
+          <a class="nav-cta" href="#download" aria-label="Download AltFlow version 2.14.7">
+            <span class="nav-cta-copy">
+              <span class="nav-cta-label">Download</span>
+              <span class="nav-cta-meta">v2.14.7</span>
+            </span>
+            <svg class="nav-cta-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+              <path d="M8 2.5v10M4.2 8.8 8 12.6l3.8-3.8" />
+            </svg>
+          </a>
+
+          <button
+            class="menu-toggle"
+            type="button"
+            aria-expanded="false"
+            aria-controls="mobile-menu"
+            aria-label="Open menu"
+            data-menu-toggle
+          >
+            <span class="menu-toggle-icon" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span></span>
+            </span>
+            <span class="menu-toggle-label" data-menu-label>Menu</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="mobile-menu" id="mobile-menu" data-menu hidden>
+        <nav aria-label="Mobile navigation">
+          <ul class="mobile-menu__list">
+            <li class="mobile-menu__item">
+              <a class="mobile-link" href="#how-it-works" data-nav-link="how-it-works">
+                <span class="mobile-link__num" aria-hidden="true">01</span>
+                <span class="mobile-link__text">How it works</span>
+                <svg class="mobile-link__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                  <path d="M2.5 8h10M8.5 4l4 4-4 4" />
+                </svg>
+              </a>
+            </li>
+            <li class="mobile-menu__item">
+              <a class="mobile-link" href="#features" data-nav-link="features">
+                <span class="mobile-link__num" aria-hidden="true">02</span>
+                <span class="mobile-link__text">Features</span>
+                <svg class="mobile-link__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                  <path d="M2.5 8h10M8.5 4l4 4-4 4" />
+                </svg>
+              </a>
+            </li>
+            <li class="mobile-menu__item">
+              <a class="mobile-link" href="#showcase" data-nav-link="showcase">
+                <span class="mobile-link__num" aria-hidden="true">03</span>
+                <span class="mobile-link__text">Showcase</span>
+                <svg class="mobile-link__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                  <path d="M2.5 8h10M8.5 4l4 4-4 4" />
+                </svg>
+              </a>
+            </li>
+            <li class="mobile-menu__item">
+              <a class="mobile-link" href="#download" data-nav-link="download">
+                <span class="mobile-link__num" aria-hidden="true">04</span>
+                <span class="mobile-link__text">Download</span>
+                <svg class="mobile-link__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                  <path d="M2.5 8h10M8.5 4l4 4-4 4" />
+                </svg>
+              </a>
+            </li>
+          </ul>
+        </nav>
+
+        <div class="mobile-menu__foot">
+          <a
+            class="mobile-gh"
+            href="https://github.com/WooHoooh/alt-flow"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="AltFlow on GitHub (opens in a new tab)"
+          >
+            <span>GitHub</span>
+            <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+              <path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" />
+            </svg>
+          </a>
+          <p class="mobile-menu__meta">v2.14.7 · GD 2.2091 / 2.2081</p>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content" class="page" tabindex="-1">
+      <section class="hero" id="hero" aria-labelledby="hero-title">
+        <div class="shell">
+          <div>
+            <p class="hero__eyebrow">
+              <span class="hero__eyebrow-dot" aria-hidden="true"></span>
+              Geometry Dash mod
+              <span class="hero__eyebrow-sep" aria-hidden="true">/</span>
+              Geode 6 &amp; 5
+            </p>
+
+            <h1 class="hero__title" id="hero-title">
+              <span class="hero__title-line">Click in</span>
+              <span class="hero__title-line">sync<span class="hero__title-dot">.</span></span>
+            </h1>
+          </div>
+
+          <div class="hero__main">
+            <div class="hero__copy">
+              <p class="hero__lead">
+                AltFlow is an alternate spam helper for Geometry Dash. Spam the jump
+                button and it takes over at a steady rate you choose. Stop, and it
+                hands control back.
+              </p>
+
+              <div class="hero__actions">
+                <a
+                  class="hero__download"
+                  href="#download"
+                  aria-label="Download AltFlow version 2.14.7"
+                >
+                  <span class="hero__download-copy">
+                    <span class="hero__download-label">Download</span>
+                    <span class="hero__download-meta">v2.14.7</span>
+                  </span>
+                  <span class="hero__download-icon" aria-hidden="true">
+                    <svg viewBox="0 0 20 20" focusable="false">
+                      <path d="M10 3.25v9.5M6 9.25l4 4 4-4M4.25 16.75h11.5" />
+                    </svg>
+                  </span>
+                </a>
+
+                <a class="hero__how" href="#how-it-works">
+                  <span>How it works</span>
+                  <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                    <path d="M2.5 8h10M8.5 4l4 4-4 4" />
+                  </svg>
+                </a>
+              </div>
+
+              <div class="hero__meta">
+                <ul class="hero__platforms" aria-label="Available on">
+                  <li>Windows</li>
+                  <li>macOS</li>
+                  <li>iOS</li>
+                  <li>Android</li>
+                </ul>
+                <p class="hero__compat">Runs alongside Afterflow</p>
+              </div>
+            </div>
+
+            <div
+              class="hero-card"
+              role="img"
+              aria-label="Steady signal preview. Uneven clicks become an even click rate. Default trigger is 8 clicks per second. Default steady wave output is 15 clicks per second."
+            >
+              <div class="hero-card__top">
+                <span class="hero-card__id">
+                  <span class="hero-card__rule"></span>
+                  Steady signal
+                </span>
+                <span class="hero-card__ver">v2.14.7</span>
+              </div>
+
+              <div class="hero-card__plot">
+                <div>
+                  <p class="hero-card__channel-head">
+                    <span>Your spam</span>
+                    <span class="hero-card__channel-note">uneven</span>
+                  </p>
+                  <svg class="hero-card__trace" viewBox="0 0 320 56" focusable="false">
+                    <line x1="0" y1="53.5" x2="320" y2="53.5" />
+                    <rect x="4" y="40" width="3" height="12" rx="1.5" />
+                    <rect x="9" y="20" width="3" height="32" rx="1.5" />
+                    <rect x="24" y="34" width="3" height="18" rx="1.5" />
+                    <rect x="32" y="10" width="3" height="42" rx="1.5" />
+                    <rect x="49" y="42" width="3" height="10" rx="1.5" />
+                    <rect x="58" y="24" width="3" height="28" rx="1.5" />
+                    <rect x="72" y="36" width="3" height="16" rx="1.5" />
+                    <rect x="88" y="14" width="3" height="38" rx="1.5" />
+                    <rect x="95" y="28" width="3" height="24" rx="1.5" />
+                    <rect x="112" y="44" width="3" height="8" rx="1.5" />
+                    <rect x="121" y="18" width="3" height="34" rx="1.5" />
+                    <rect x="139" y="32" width="3" height="20" rx="1.5" />
+                    <rect x="146" y="8" width="3" height="44" rx="1.5" />
+                    <rect x="163" y="38" width="3" height="14" rx="1.5" />
+                    <rect x="179" y="22" width="3" height="30" rx="1.5" />
+                    <rect x="187" y="34" width="3" height="18" rx="1.5" />
+                    <rect x="203" y="16" width="3" height="36" rx="1.5" />
+                    <rect x="212" y="42" width="3" height="10" rx="1.5" />
+                    <rect x="229" y="26" width="3" height="26" rx="1.5" />
+                    <rect x="236" y="12" width="3" height="40" rx="1.5" />
+                    <rect x="254" y="36" width="3" height="16" rx="1.5" />
+                    <rect x="270" y="22" width="3" height="30" rx="1.5" />
+                    <rect x="279" y="40" width="3" height="12" rx="1.5" />
+                    <rect x="296" y="14" width="3" height="38" rx="1.5" />
+                    <rect x="303" y="30" width="3" height="22" rx="1.5" />
+                    <rect x="312" y="38" width="3" height="14" rx="1.5" />
+                  </svg>
+                </div>
+
+                <div class="hero-card__switch">
+                  <span class="hero-card__switch-line"></span>
+                  <span class="hero-card__switch-label">AltFlow takes over</span>
+                  <span class="hero-card__switch-line"></span>
+                </div>
+
+                <div class="hero-card__channel--out">
+                  <p class="hero-card__channel-head">
+                    <span>AltFlow out</span>
+                    <span class="hero-card__channel-note">steady</span>
+                  </p>
+                  <svg class="hero-card__trace" viewBox="0 0 320 56" focusable="false">
+                    <line x1="0" y1="53.5" x2="320" y2="53.5" />
+                    <rect x="4" y="18" width="3" height="34" rx="1.5" />
+                    <rect x="20" y="18" width="3" height="34" rx="1.5" />
+                    <rect x="36" y="18" width="3" height="34" rx="1.5" />
+                    <rect x="52" y="18" width="3" height="34" rx="1.5" />
+                    <rect x="68" y="18" width="3" height="34" rx="1.5" />
+                    <rect x="84" y="18" width="3" height="34" rx="1.5" />
+                    <rect x="100" y="18" width="3" height="34" rx="1.5" />
+                    <rect x="116" y="18" width="3" height="34" rx="1.5" />
+                    <rect x="132" y="18" width="3" height="34" rx="1.5" />
+                    <rect x="148" y="18" width="3" height="34" rx="1.5" />
+                    <rect x="164" y="18" width="3" height="34" rx="1.5" />
+                    <rect x="180" y="18" width="3" height="34" rx="1.5" />
+                    <rect x="196" y="18" width="3" height="34" rx="1.5" />
+                    <rect x="212" y="18" width="3" height="34" rx="1.5" />
+                    <rect x="228" y="18" width="3" height="34" rx="1.5" />
+                    <rect x="244" y="18" width="3" height="34" rx="1.5" />
+                    <rect x="260" y="18" width="3" height="34" rx="1.5" />
+                    <rect x="276" y="18" width="3" height="34" rx="1.5" />
+                    <rect x="292" y="18" width="3" height="34" rx="1.5" />
+                    <rect x="308" y="18" width="3" height="34" rx="1.5" />
+                  </svg>
+                </div>
+              </div>
+
+              <div class="hero-card__foot">
+                <div class="hero-card__stat">
+                  <p class="hero-card__stat-head"><span>Trigger</span><span>default</span></p>
+                  <p class="hero-card__stat-value">8<small>CPS</small></p>
+                </div>
+                <div class="hero-card__divider"></div>
+                <div class="hero-card__stat">
+                  <p class="hero-card__stat-head"><span>Wave output</span><span>default</span></p>
+                  <p class="hero-card__stat-value">15<small>CPS</small></p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="how" id="how-it-works" data-nav-section aria-labelledby="how-title">
+        <div class="shell how__grid">
+          <div class="how__intro">
+            <p class="how__eyebrow">
+              <span class="how__eyebrow-rule" aria-hidden="true"></span>
+              01 / How it works
+            </p>
+            <h2 class="how__title" id="how-title">From your spam to a steady click.</h2>
+            <p class="how__lead">
+              You do not need to change how you play. Spam the jump button as
+              usual, and AltFlow keeps the clicks even until you stop.
+            </p>
+          </div>
+
+          <ol class="how__steps">
+            <li class="how-step">
+              <span class="how-step__num" aria-hidden="true">01</span>
+              <div class="how-step__body">
+                <div class="how-step__text">
+                  <h3>Spam the jump button</h3>
+                  <p>
+                    Tap at or above your trigger rate. The default is 8 clicks
+                    per second, and you can set it from 3 to 30.
+                  </p>
+                </div>
+                <figure class="how-step__figure">
+                  <svg class="how-step__trace" viewBox="0 0 200 52" aria-hidden="true" focusable="false">
+                    <line class="trace-base" x1="0" y1="49.5" x2="200" y2="49.5" />
+                    <line class="trace-trigger" x1="0" y1="18" x2="200" y2="18" />
+                    <rect class="trace-mine" x="5" y="35.5" width="4" height="14" rx="1.5" />
+                    <rect class="trace-mine" x="19" y="27.5" width="4" height="22" rx="1.5" />
+                    <rect class="trace-mine" x="31" y="37.5" width="4" height="12" rx="1.5" />
+                    <rect class="trace-hit" x="44" y="15.5" width="4" height="34" rx="1.5" />
+                    <rect class="trace-mine" x="52" y="31.5" width="4" height="18" rx="1.5" />
+                    <rect class="trace-mine" x="68" y="21.5" width="4" height="28" rx="1.5" />
+                    <rect class="trace-hit" x="82" y="9.5" width="4" height="40" rx="1.5" />
+                    <rect class="trace-mine" x="94" y="29.5" width="4" height="20" rx="1.5" />
+                    <rect class="trace-hit" x="109" y="13.5" width="4" height="36" rx="1.5" />
+                    <rect class="trace-mine" x="121" y="33.5" width="4" height="16" rx="1.5" />
+                    <rect class="trace-hit" x="137" y="7.5" width="4" height="42" rx="1.5" />
+                    <rect class="trace-mine" x="150" y="25.5" width="4" height="24" rx="1.5" />
+                    <rect class="trace-hit" x="163" y="17.5" width="4" height="32" rx="1.5" />
+                    <rect class="trace-mine" x="176" y="30.5" width="4" height="19" rx="1.5" />
+                    <rect class="trace-hit" x="188" y="13.5" width="4" height="36" rx="1.5" />
+                  </svg>
+                  <figcaption>
+                    <span>Spam at or above</span>
+                    <span>the trigger line</span>
+                  </figcaption>
+                </figure>
+              </div>
+            </li>
+
+            <li class="how-step">
+              <span class="how-step__num" aria-hidden="true">02</span>
+              <div class="how-step__body">
+                <div class="how-step__text">
+                  <h3>AltFlow takes over</h3>
+                  <p>
+                    The click that starts it counts as the first click, so there
+                    is no gap. AltFlow then clicks at the steady rate set for your
+                    mode.
+                  </p>
+                </div>
+                <figure class="how-step__figure">
+                  <svg class="how-step__trace" viewBox="0 0 200 52" aria-hidden="true" focusable="false">
+                    <line class="trace-base" x1="0" y1="49.5" x2="200" y2="49.5" />
+                    <rect class="trace-start" x="5" y="15.5" width="4" height="34" rx="1.5" />
+                    <rect class="trace-pulse" x="23" y="15.5" width="4" height="34" rx="1.5" />
+                    <rect class="trace-pulse" x="35" y="15.5" width="4" height="34" rx="1.5" />
+                    <rect class="trace-pulse" x="47" y="15.5" width="4" height="34" rx="1.5" />
+                    <rect class="trace-pulse" x="59" y="15.5" width="4" height="34" rx="1.5" />
+                    <rect class="trace-pulse" x="71" y="15.5" width="4" height="34" rx="1.5" />
+                    <rect class="trace-pulse" x="83" y="15.5" width="4" height="34" rx="1.5" />
+                    <rect class="trace-pulse" x="95" y="15.5" width="4" height="34" rx="1.5" />
+                    <rect class="trace-pulse" x="107" y="15.5" width="4" height="34" rx="1.5" />
+                    <rect class="trace-pulse" x="119" y="15.5" width="4" height="34" rx="1.5" />
+                    <rect class="trace-pulse" x="131" y="15.5" width="4" height="34" rx="1.5" />
+                    <rect class="trace-pulse" x="143" y="15.5" width="4" height="34" rx="1.5" />
+                    <rect class="trace-pulse" x="155" y="15.5" width="4" height="34" rx="1.5" />
+                    <rect class="trace-pulse" x="167" y="15.5" width="4" height="34" rx="1.5" />
+                    <rect class="trace-pulse" x="179" y="15.5" width="4" height="34" rx="1.5" />
+                    <rect class="trace-pulse" x="191" y="15.5" width="4" height="34" rx="1.5" />
+                  </svg>
+                  <figcaption>
+                    <span>Default CPS: ship 20 · wave 15</span>
+                    <span>UFO 12 · swing 12 · other 10</span>
+                  </figcaption>
+                </figure>
+              </div>
+            </li>
+
+            <li class="how-step">
+              <span class="how-step__num" aria-hidden="true">03</span>
+              <div class="how-step__body">
+                <div class="how-step__text">
+                  <h3>Stop, and it hands back</h3>
+                  <p>
+                    Stop spamming or hold the button. Control comes back quickly,
+                    judged from your own click rhythm, and the button matches your
+                    hold.
+                  </p>
+                </div>
+                <figure class="how-step__figure">
+                  <svg class="how-step__trace" viewBox="0 0 200 52" aria-hidden="true" focusable="false">
+                    <line class="trace-base" x1="0" y1="49.5" x2="200" y2="49.5" />
+                    <rect class="trace-pulse" x="4" y="19.5" width="4" height="30" rx="1.5" />
+                    <rect class="trace-pulse" x="16" y="19.5" width="4" height="30" rx="1.5" />
+                    <rect class="trace-pulse" x="28" y="19.5" width="4" height="30" rx="1.5" />
+                    <rect class="trace-pulse" x="40" y="19.5" width="4" height="30" rx="1.5" />
+                    <rect class="trace-pulse" x="52" y="19.5" width="4" height="30" rx="1.5" />
+                    <rect class="trace-pulse" x="64" y="19.5" width="4" height="30" rx="1.5" />
+                    <rect class="trace-pulse" x="76" y="19.5" width="4" height="30" rx="1.5" />
+                    <rect class="trace-pulse" x="88" y="19.5" width="4" height="30" rx="1.5" />
+                    <rect class="trace-pulse" x="100" y="19.5" width="4" height="30" rx="1.5" />
+                    <rect class="trace-pulse" x="112" y="19.5" width="4" height="30" rx="1.5" />
+                    <rect class="trace-pulse" x="124" y="19.5" width="4" height="30" rx="1.5" />
+                    <line class="trace-handback" x1="141" y1="4" x2="141" y2="49.5" />
+                    <rect class="trace-yours" x="154" y="35.5" width="4" height="14" rx="1.5" />
+                    <rect class="trace-yours" x="166" y="21.5" width="4" height="28" rx="1.5" />
+                    <rect class="trace-yours" x="179" y="31.5" width="4" height="18" rx="1.5" />
+                    <rect class="trace-yours" x="190" y="39.5" width="4" height="10" rx="1.5" />
+                  </svg>
+                  <figcaption>
+                    <span>Hand-back: about 60 ms</span>
+                    <span>at 15 CPS</span>
+                  </figcaption>
+                </figure>
+              </div>
+            </li>
+          </ol>
+
+          <div class="how__foot">
+            <a
+              class="how__download"
+              href="#download"
+              aria-label="Download AltFlow version 2.14.7"
+            >
+              <span class="how__download-copy">
+                <span class="how__download-label">Download</span>
+                <span class="how__download-meta">v2.14.7</span>
+              </span>
+              <span class="how__download-icon" aria-hidden="true">
+                <svg viewBox="0 0 20 20" focusable="false">
+                  <path d="M10 3.25v9.5M6 9.25l4 4 4-4M4.25 16.75h11.5" />
+                </svg>
+              </span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="features"
+        id="features"
+        data-nav-section
+        aria-labelledby="features-title"
+      >
+        <div class="shell">
+          <div class="features__head">
+            <div>
+              <p class="features__eyebrow">
+                <span class="features__eyebrow-rule" aria-hidden="true"></span>
+                02 / Features
+              </p>
+              <h2 class="features__title" id="features-title">
+                The controls behind the click.
+              </h2>
+            </div>
+            <p class="features__lead">
+              Every setting lives in one panel over the pause screen. Set a
+              rate, shape a wave or pick a theme, and get straight back to the
+              game.
+            </p>
+          </div>
+
+          <div class="features__grid">
+            <article class="features__cell features__cell--panel">
+              <p class="features__label">The panel</p>
+              <h3>One panel. Every setting.</h3>
+              <p>
+                Open it from the AltFlow logo on the pause screen, or press
+                <kbd>F5</kbd> on a computer. Drag the logo anywhere you like, or
+                press <kbd>F7</kbd> to turn the assist on and off.
+              </p>
+              <div class="features__visual">
+                <ul class="features__pages" aria-label="Panel pages">
+                  <li class="features__page">
+                    <span class="features__page-name">Live</span>
+                    <span class="features__page-note">
+                      Your CPS, the assist state and a feed of takeovers and
+                      hand-backs.
+                    </span>
+                  </li>
+                  <li class="features__page">
+                    <span class="features__page-name">Speed</span>
+                    <span class="features__page-note">
+                      Trigger CPS, hold %, quick start and rates per mode.
+                    </span>
+                  </li>
+                  <li class="features__page">
+                    <span class="features__page-name">Modes</span>
+                    <span class="features__page-note">
+                      Pick the gamemodes AltFlow helps.
+                    </span>
+                  </li>
+                  <li class="features__page">
+                    <span class="features__page-name">Wave</span>
+                    <span class="features__page-note">
+                      Steer it yourself, or set an automatic Level, Up or Down
+                      path.
+                    </span>
+                  </li>
+                  <li class="features__page">
+                    <span class="features__page-name">Saved</span>
+                    <span class="features__page-note">
+                      Every saved level and its trigger CPS.
+                    </span>
+                  </li>
+                  <li class="features__page">
+                    <span class="features__page-name">Winter</span>
+                    <span class="features__page-note">
+                      Snow, glass and decorations. Shows with the Christmas
+                      theme.
+                    </span>
+                  </li>
+                </ul>
+              </div>
+            </article>
+
+            <article class="features__cell features__cell--speed">
+              <p class="features__label">Speed</p>
+              <h3>A steady rate for every mode.</h3>
+              <p>
+                Pick a trigger from 3 to 30 clicks per second. After that,
+                each mode clicks at its own steady rate. You can set each one.
+              </p>
+              <div class="features__visual">
+                <ul
+                  class="features__rates"
+                  aria-label="Default output in clicks per second for each mode"
+                >
+                  <li class="features__rate">
+                    <span class="features__rate-name">Ship</span>
+                    <span class="features__rate-track" aria-hidden="true">
+                      <span class="features__rate-fill" style="--rate: 100%"></span>
+                    </span>
+                    <span class="features__rate-value">20<small>CPS</small></span>
+                  </li>
+                  <li class="features__rate">
+                    <span class="features__rate-name">Wave</span>
+                    <span class="features__rate-track" aria-hidden="true">
+                      <span class="features__rate-fill" style="--rate: 75%"></span>
+                    </span>
+                    <span class="features__rate-value">15<small>CPS</small></span>
+                  </li>
+                  <li class="features__rate">
+                    <span class="features__rate-name">UFO</span>
+                    <span class="features__rate-track" aria-hidden="true">
+                      <span class="features__rate-fill" style="--rate: 60%"></span>
+                    </span>
+                    <span class="features__rate-value">12<small>CPS</small></span>
+                  </li>
+                  <li class="features__rate">
+                    <span class="features__rate-name">Swing</span>
+                    <span class="features__rate-track" aria-hidden="true">
+                      <span class="features__rate-fill" style="--rate: 60%"></span>
+                    </span>
+                    <span class="features__rate-value">12<small>CPS</small></span>
+                  </li>
+                  <li class="features__rate">
+                    <span class="features__rate-name">Other</span>
+                    <span class="features__rate-track" aria-hidden="true">
+                      <span class="features__rate-fill" style="--rate: 50%"></span>
+                    </span>
+                    <span class="features__rate-value">10<small>CPS</small></span>
+                  </li>
+                </ul>
+                <p class="features__caption">Defaults shown. Each mode can be changed.</p>
+              </div>
+            </article>
+
+            <article class="features__cell features__cell--saved">
+              <p class="features__label">Saved</p>
+              <h3>Each level remembers.</h3>
+              <p>
+                Every level keeps its own settings, saved as you play. The
+                Saved page lists each level with its trigger CPS, and Reset
+                level puts the defaults back.
+              </p>
+              <div class="features__visual">
+                <div class="features__profile">
+                  <p class="features__profile-head">New level defaults</p>
+                  <dl>
+                    <div class="features__profile-row">
+                      <dt>Trigger</dt>
+                      <dd>8 CPS</dd>
+                    </div>
+                    <div class="features__profile-row">
+                      <dt>Go straight</dt>
+                      <dd>On</dd>
+                    </div>
+                    <div class="features__profile-row">
+                      <dt>Saves</dt>
+                      <dd>Automatic</dd>
+                    </div>
+                  </dl>
+                </div>
+              </div>
+            </article>
+
+            <article class="features__cell features__cell--wave">
+              <p class="features__label">Wave</p>
+              <h3>Hold your line.</h3>
+              <p>
+                Go straight holds the height you started spamming at, so ship,
+                wave, UFO and swing fly flat. In the wave, steer level, climb
+                or fall with your own clicks, or let AltFlow tilt an automatic
+                path at the angle you pick.
+              </p>
+              <div class="features__visual">
+                <ul class="features__paths" aria-label="Wave paths">
+                  <li class="features__path">
+                    <svg viewBox="0 0 64 56" aria-hidden="true" focusable="false">
+                      <path d="M4 28 L9 22 L15 34 L21 22 L27 34 L33 22 L39 34 L45 22 L51 34 L57 22 L60 28" />
+                    </svg>
+                    <span>Level</span>
+                  </li>
+                  <li class="features__path">
+                    <svg viewBox="0 0 64 56" aria-hidden="true" focusable="false">
+                      <path d="M4 48 L9 42 L15 44 L21 36 L27 38 L33 30 L39 32 L45 24 L51 26 L57 16 L60 14" />
+                    </svg>
+                    <span>Climb</span>
+                  </li>
+                  <li class="features__path">
+                    <svg viewBox="0 0 64 56" aria-hidden="true" focusable="false">
+                      <path d="M4 8 L9 14 L15 12 L21 20 L27 18 L33 26 L39 24 L45 32 L51 30 L57 40 L60 42" />
+                    </svg>
+                    <span>Fall</span>
+                  </li>
+                </ul>
+              </div>
+            </article>
+
+            <article class="features__cell features__cell--theme">
+              <p class="features__label">Theme</p>
+              <h3>Make it yours.</h3>
+              <p>
+                Pick Classic, Frosted Glass, Liquid Glass or Christmas under
+                the tabs. The change is instant and stays after a restart. The
+                Christmas theme adds the Winter page for snow, glass and fairy
+                lights.
+              </p>
+              <div class="features__visual">
+                <ul class="features__themes" aria-label="Panel themes">
+                  <li class="features__theme">
+                    <span
+                      class="features__swatch features__swatch--classic"
+                      aria-hidden="true"
+                    ></span>
+                    <span class="features__theme-name">Classic</span>
+                  </li>
+                  <li class="features__theme">
+                    <span
+                      class="features__swatch features__swatch--frosted"
+                      aria-hidden="true"
+                    ></span>
+                    <span class="features__theme-name">Frosted Glass</span>
+                  </li>
+                  <li class="features__theme">
+                    <span
+                      class="features__swatch features__swatch--liquid"
+                      aria-hidden="true"
+                    ></span>
+                    <span class="features__theme-name">Liquid Glass</span>
+                  </li>
+                  <li class="features__theme">
+                    <span
+                      class="features__swatch features__swatch--christmas"
+                      aria-hidden="true"
+                    ></span>
+                    <span class="features__theme-name">Christmas</span>
+                  </li>
+                </ul>
+              </div>
+            </article>
+          </div>
+
+          <div class="features__more">
+            <p class="features__more-label">Also included</p>
+            <ul class="features__more-list">
+              <li>Quick start</li>
+              <li>Match my speed</li>
+              <li>Hold %</li>
+              <li>Hand-back speed</li>
+              <li>CPS on screen</li>
+              <li>9 languages</li>
+              <li>In-game updater</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="showcase"
+        id="showcase"
+        data-nav-section
+        aria-labelledby="showcase-title"
+      >
+        <div class="shell">
+          <div class="showcase__head">
+            <div>
+              <p class="showcase__eyebrow">
+                <span class="showcase__eyebrow-rule" aria-hidden="true"></span>
+                03 / Showcase
+              </p>
+              <h2 class="showcase__title" id="showcase-title">
+                The panel, up close.
+              </h2>
+            </div>
+            <p class="showcase__lead">
+              Real captures from AltFlow v2.14.7 inside Geometry Dash. Pick a
+              theme, or step through the pages in Liquid Glass, and see the
+              card that opens over the paused game.
+            </p>
+          </div>
+
+          <div class="showcase__gallery" data-showcase>
+            <div class="showcase__stage">
+              <div class="showcase__bar">
+                <span class="showcase__bar-dot" aria-hidden="true"></span>
+                <span class="showcase__bar-label">AltFlow v2.14.7</span>
+                <span class="showcase__bar-count" data-showcase-count>01 / 09</span>
+              </div>
+              <div
+                class="showcase__panel"
+                id="showcase-panel"
+                role="tabpanel"
+                aria-labelledby="showcase-tab-classic"
+                tabindex="0"
+                data-showcase-panel
+              >
+                <div class="showcase__frame">
+                  <img
+                    class="showcase__shot"
+                    src="/showcase/live-classic.webp"
+                    width="1600"
+                    height="1000"
+                    alt="AltFlow panel on the Live page with the Classic theme"
+                    decoding="async"
+                    loading="lazy"
+                    draggable="false"
+                    data-showcase-img
+                  />
+                </div>
+                <div class="showcase__caption">
+                  <p class="showcase__caption-name" data-showcase-name>
+                    Classic · Live
+                  </p>
+                  <p class="showcase__caption-note" data-showcase-note>
+                    The original flat dark card. No blur behind the controls.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="showcase__index">
+              <div class="showcase__group">
+                <p class="showcase__group-label" id="showcase-themes-label">
+                  Themes
+                </p>
+                <div
+                  class="showcase__options"
+                  role="tablist"
+                  aria-labelledby="showcase-themes-label"
+                >
+                  <button
+                    class="showcase__tab"
+                    type="button"
+                    role="tab"
+                    id="showcase-tab-classic"
+                    aria-selected="true"
+                    aria-controls="showcase-panel"
+                    tabindex="0"
+                    data-shot="/showcase/live-classic.webp"
+                    data-alt="AltFlow panel on the Live page with the Classic theme"
+                    data-name="Classic · Live"
+                    data-note="The original flat dark card. No blur behind the controls."
+                  >
+                    <span class="showcase__tab-num">01</span>
+                    <span class="showcase__tab-name">Classic</span>
+                  </button>
+                  <button
+                    class="showcase__tab"
+                    type="button"
+                    role="tab"
+                    id="showcase-tab-frosted"
+                    aria-selected="false"
+                    aria-controls="showcase-panel"
+                    tabindex="-1"
+                    data-shot="/showcase/live-frosted.webp"
+                    data-alt="AltFlow panel on the Live page with the Frosted Glass theme"
+                    data-name="Frosted Glass · Live"
+                    data-note="Translucent surfaces over a GPU blur of the paused game, with soft highlights, borders and rounded corners."
+                  >
+                    <span class="showcase__tab-num">02</span>
+                    <span class="showcase__tab-name">Frosted Glass</span>
+                  </button>
+                  <button
+                    class="showcase__tab"
+                    type="button"
+                    role="tab"
+                    id="showcase-tab-liquid"
+                    aria-selected="false"
+                    aria-controls="showcase-panel"
+                    tabindex="-1"
+                    data-shot="/showcase/live-liquid.webp"
+                    data-alt="AltFlow panel on the Live page with the Liquid Glass theme"
+                    data-name="Liquid Glass · Live"
+                    data-note="The same GPU blur, bent through a refractive lens at the edge of every surface."
+                  >
+                    <span class="showcase__tab-num">03</span>
+                    <span class="showcase__tab-name">Liquid Glass</span>
+                  </button>
+                  <button
+                    class="showcase__tab"
+                    type="button"
+                    role="tab"
+                    id="showcase-tab-christmas"
+                    aria-selected="false"
+                    aria-controls="showcase-panel"
+                    tabindex="-1"
+                    data-shot="/showcase/live-christmas.webp"
+                    data-alt="AltFlow panel on the Live page with the Christmas theme"
+                    data-name="Christmas · Live"
+                    data-note="Emerald and champagne-gold glass, with fairy lights, gold ornaments, holly and snowfall inside the card."
+                  >
+                    <span class="showcase__tab-num">04</span>
+                    <span class="showcase__tab-name">Christmas</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="showcase__group">
+                <p class="showcase__group-label" id="showcase-pages-label">
+                  Pages · Liquid Glass
+                </p>
+                <div
+                  class="showcase__options"
+                  role="tablist"
+                  aria-labelledby="showcase-pages-label"
+                >
+                  <button
+                    class="showcase__tab"
+                    type="button"
+                    role="tab"
+                    id="showcase-tab-live"
+                    aria-selected="false"
+                    aria-controls="showcase-panel"
+                    tabindex="0"
+                    data-shot="/showcase/live-liquid.webp"
+                    data-alt="AltFlow panel on the Live page with the Liquid Glass theme"
+                    data-name="Live · Liquid Glass"
+                    data-note="Your CPS, the assist state and a feed of takeovers and hand-backs."
+                  >
+                    <span class="showcase__tab-num">05</span>
+                    <span class="showcase__tab-name">Live</span>
+                  </button>
+                  <button
+                    class="showcase__tab"
+                    type="button"
+                    role="tab"
+                    id="showcase-tab-speed"
+                    aria-selected="false"
+                    aria-controls="showcase-panel"
+                    tabindex="-1"
+                    data-shot="/showcase/liquid-speed.webp"
+                    data-alt="AltFlow panel on the Speed page in Liquid Glass"
+                    data-name="Speed · Liquid Glass"
+                    data-note="Trigger CPS, hold %, quick start and the CPS rate for each mode. Speeds are clicks per second."
+                  >
+                    <span class="showcase__tab-num">06</span>
+                    <span class="showcase__tab-name">Speed</span>
+                  </button>
+                  <button
+                    class="showcase__tab"
+                    type="button"
+                    role="tab"
+                    id="showcase-tab-modes"
+                    aria-selected="false"
+                    aria-controls="showcase-panel"
+                    tabindex="-1"
+                    data-shot="/showcase/liquid-modes.webp"
+                    data-alt="AltFlow panel on the Modes page in Liquid Glass"
+                    data-name="Modes · Liquid Glass"
+                    data-note="Pick the game modes AltFlow helps. It only takes over in the modes you pick."
+                  >
+                    <span class="showcase__tab-num">07</span>
+                    <span class="showcase__tab-name">Modes</span>
+                  </button>
+                  <button
+                    class="showcase__tab"
+                    type="button"
+                    role="tab"
+                    id="showcase-tab-wave"
+                    aria-selected="false"
+                    aria-controls="showcase-panel"
+                    tabindex="-1"
+                    data-shot="/showcase/liquid-wave.webp"
+                    data-alt="AltFlow panel on the Wave page in Liquid Glass"
+                    data-name="Wave · Liquid Glass"
+                    data-note="Set an automatic path (Level, Up or Down), or steer the wave yourself. Angle sets how far Up and Down lean."
+                  >
+                    <span class="showcase__tab-num">08</span>
+                    <span class="showcase__tab-name">Wave</span>
+                  </button>
+                  <button
+                    class="showcase__tab"
+                    type="button"
+                    role="tab"
+                    id="showcase-tab-saved"
+                    aria-selected="false"
+                    aria-controls="showcase-panel"
+                    tabindex="-1"
+                    data-shot="/showcase/liquid-saved.webp"
+                    data-alt="AltFlow panel on the Saved page in Liquid Glass"
+                    data-name="Saved · Liquid Glass"
+                    data-note="Every saved level and its trigger CPS, kept on this device. Delete one with two taps, or clear all."
+                  >
+                    <span class="showcase__tab-num">09</span>
+                    <span class="showcase__tab-name">Saved</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="download"
+        id="download"
+        data-nav-section
+        aria-labelledby="download-title"
+      >
+        <div class="shell">
+          <div class="download__head">
+            <div>
+              <p class="download__eyebrow">
+                <span class="download__eyebrow-rule" aria-hidden="true"></span>
+                04 / Download
+              </p>
+              <h2 class="download__title" id="download-title">
+                Pick your build.
+              </h2>
+            </div>
+            <p class="download__lead">
+              AltFlow v2.14.7 for Geometry Dash 2.2091 (Geode 6.x) and 2.2081
+              (Geode 5.x). Each download is one .geode file with every
+              supported platform inside.
+            </p>
+          </div>
+
+          <div class="download__grid">
+            <div class="download__release">
+              <div class="download__bar">
+                <span class="download__bar-dot" aria-hidden="true"></span>
+                <span class="download__bar-label">Latest release</span>
+                <span class="download__bar-version">v2.14.7</span>
+              </div>
+
+              <ul class="download__options">
+                <li class="download__option">
+                  <div class="download__option-main">
+                    <p class="download__option-kicker">
+                      Geometry Dash 2.2091
+                      <span class="download__badge">Geode 6.x</span>
+                    </p>
+                    <p class="download__option-file">
+                      <code>lumin.altflow.geode</code>
+                      <span class="download__size">2.9 MB</span>
+                    </p>
+                  </div>
+                  <a
+                    class="download__btn download__btn--primary"
+                    href="https://github.com/WooHoooh/alt-flow/releases/download/v2.14.7/lumin.altflow.geode"
+                    aria-label="Download AltFlow v2.14.7 for Geometry Dash 2.2091, file lumin.altflow.geode"
+                  >
+                    <span>Download</span>
+                    <span class="download__btn-icon" aria-hidden="true">
+                      <svg viewBox="0 0 16 16" focusable="false">
+                        <path d="M8 2.75v7.5M4.6 7.15 8 10.55l3.4-3.4M3 13.25h10" />
+                      </svg>
+                    </span>
+                  </a>
+                </li>
+
+                <li class="download__option">
+                  <div class="download__option-main">
+                    <p class="download__option-kicker">
+                      Geometry Dash 2.2081
+                      <span class="download__badge">Geode 5.x</span>
+                    </p>
+                    <p class="download__option-file">
+                      <code>lumin.altflow-2.2081.geode</code>
+                      <span class="download__size">2.9 MB</span>
+                    </p>
+                  </div>
+                  <a
+                    class="download__btn download__btn--ghost"
+                    href="https://github.com/WooHoooh/alt-flow/releases/download/v2.14.7/lumin.altflow-2.2081.geode"
+                    aria-label="Download AltFlow v2.14.7 for Geometry Dash 2.2081, file lumin.altflow-2.2081.geode"
+                  >
+                    <span>Download</span>
+                    <span class="download__btn-icon" aria-hidden="true">
+                      <svg viewBox="0 0 16 16" focusable="false">
+                        <path d="M8 2.75v7.5M4.6 7.15 8 10.55l3.4-3.4M3 13.25h10" />
+                      </svg>
+                    </span>
+                  </a>
+                </li>
+              </ul>
+
+              <div class="download__foot">
+                <p>Released 27 December 2026</p>
+                <a
+                  class="download__all"
+                  href="https://github.com/WooHoooh/alt-flow/releases"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span>All releases on GitHub</span>
+                  <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                    <path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" />
+                  </svg>
+                </a>
+              </div>
+            </div>
+
+            <div class="download__steps">
+              <p class="download__steps-label">Install</p>
+              <h3 class="download__steps-title">From file to panel.</h3>
+
+              <ol class="download__step-list">
+                <li class="download__step">
+                  <span class="download__step-num" aria-hidden="true">01</span>
+                  <div class="download__step-body">
+                    <h3>Get the file</h3>
+                    <p>Pick the package for your game version and save it.</p>
+                  </div>
+                </li>
+
+                <li class="download__step">
+                  <span class="download__step-num" aria-hidden="true">02</span>
+                  <div class="download__step-body">
+                    <h3>Put it in your mods folder</h3>
+                    <p>One file works on every platform. Use the path for your device.</p>
+                    <dl class="download__dest">
+                      <div class="download__dest-row">
+                        <dt>Windows &amp; macOS</dt>
+                        <dd>
+                          <code>geode/mods</code> in your Geometry Dash folder
+                        </dd>
+                      </div>
+                      <div class="download__dest-row">
+                        <dt>iOS</dt>
+                        <dd>
+                          <code>geode/mods</code> in the Geode launcher. A
+                          JIT-less install needs it re-signed with ZSign.
+                        </dd>
+                      </div>
+                      <div class="download__dest-row">
+                        <dt>Android</dt>
+                        <dd>
+                          <code>/<wbr>storage/<wbr>emulated/<wbr>0/<wbr>Android/<wbr>media/<wbr>com.geode.launcher/<wbr>game/<wbr>geode/<wbr>mods/</code>
+                        </dd>
+                      </div>
+                    </dl>
+                  </div>
+                </li>
+
+                <li class="download__step">
+                  <span class="download__step-num" aria-hidden="true">03</span>
+                  <div class="download__step-body">
+                    <h3>Open the panel</h3>
+                    <p>
+                      Start Geometry Dash. Tap the AltFlow logo on the pause
+                      screen, or press <kbd>F5</kbd> on a computer.
+                      <kbd>F7</kbd> turns the assist on or off.
+                    </p>
+                  </div>
+                </li>
+              </ol>
+            </div>
+
+            <div class="download__notes">
+              <div class="download__note">
+                <p class="download__note-label">Replacing an older copy?</p>
+                <p>
+                  Delete <code>alternate.altflow.geode</code> from your mods
+                  folder first. Two copies would click at once.
+                </p>
+              </div>
+              <div class="download__note">
+                <p class="download__note-label">Updates</p>
+                <p>
+                  AltFlow checks GitHub when the game starts. If a newer
+                  release exists, it offers to install it for you.
+                </p>
+              </div>
+              <div class="download__note">
+                <p class="download__note-label">Fair play</p>
+                <p>
+                  AltFlow is a cheat. Do not submit runs made with it to
+                  leaderboards or lists.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer__signal" aria-hidden="true"></div>
+      <div class="shell">
+        <div class="footer__top">
+          <div class="footer__brand">
+            <a class="footer__home" href="#top" aria-label="AltFlow, back to top">
+              <picture class="footer__mark">
+                <source
+                  type="image/webp"
+                  srcset="/altflow-mark-96.webp 96w, /altflow-mark-192.webp 192w"
+                  sizes="44px"
+                />
+                <img src="/altflow-mark.png" alt="" width="192" height="192" loading="lazy" />
+              </picture>
+              <span class="footer__name">AltFlow</span>
+            </a>
+            <p class="footer__tagline">Click in sync<span class="footer__dot">.</span></p>
+            <p class="footer__note">
+              An alternate spam helper for Geometry Dash. Spam the jump button
+              and it clicks at a steady rate you choose.
+            </p>
+          </div>
+
+          <div class="footer__cols">
+            <nav class="footer__col" aria-labelledby="footer-explore">
+              <p class="footer__label" id="footer-explore">Explore</p>
+              <ul class="footer__list">
+                <li><a class="footer__link" href="#how-it-works">How it works</a></li>
+                <li><a class="footer__link" href="#features">Features</a></li>
+                <li><a class="footer__link" href="#showcase">Showcase</a></li>
+                <li><a class="footer__link" href="#download">Download</a></li>
+              </ul>
+            </nav>
+
+            <nav class="footer__col" aria-labelledby="footer-get">
+              <p class="footer__label" id="footer-get">Get AltFlow</p>
+              <ul class="footer__list">
+                <li>
+                  <a
+                    class="footer__link"
+                    href="https://github.com/WooHoooh/alt-flow/releases/download/v2.14.7/lumin.altflow.geode"
+                    aria-label="Download AltFlow v2.14.7 for Geometry Dash 2.2091 (Geode 6.x)"
+                  >
+                    GD 2.2091 (Geode 6.x)
+                  </a>
+                </li>
+                <li>
+                  <a
+                    class="footer__link"
+                    href="https://github.com/WooHoooh/alt-flow/releases/download/v2.14.7/lumin.altflow-2.2081.geode"
+                    aria-label="Download AltFlow v2.14.7 for Geometry Dash 2.2081 (Geode 5.x)"
+                  >
+                    GD 2.2081 (Geode 5.x)
+                  </a>
+                </li>
+                <li>
+                  <a
+                    class="footer__link footer__link--ext"
+                    href="https://github.com/WooHoooh/alt-flow/releases"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="All releases on GitHub (opens in a new tab)"
+                  >
+                    <span>All releases</span>
+                    <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                      <path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" />
+                    </svg>
+                  </a>
+                </li>
+              </ul>
+            </nav>
+
+            <div class="footer__col">
+              <p class="footer__label">Built by</p>
+              <ul class="footer__facts">
+                <li class="footer__fact footer__fact--name">Lumin</li>
+                <li class="footer__fact">v2.14.7</li>
+                <li class="footer__fact">Geode 6.x &amp; 5.x</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer__bottom">
+          <div class="footer__legal">
+            <p>&copy; 2026 AltFlow</p>
+            <p>Runs alongside Afterflow</p>
+          </div>
+          <a class="footer__to-top" href="#top">
+            <span>Back to top</span>
+            <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+              <path d="M8 13V3.5M4 7l4-4 4 4" />
+            </svg>
+          </a>
+        </div>
+      </div>
+    </footer>
+
+    <button class="motion-toggle" type="button" data-motion-toggle data-state="running" hidden>
+      <span class="motion-toggle__icon" aria-hidden="true"></span>
+      <span class="motion-toggle__label" data-motion-label>Pause motion</span>
+    </button>
+
+  </body>
+</html>
