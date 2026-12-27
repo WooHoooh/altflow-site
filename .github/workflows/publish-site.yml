@@ -1,0 +1,52 @@
+name: Publish built AltFlow site files
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/publish-site.yml
+
+permissions:
+  contents: write
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download built site files
+        run: |
+          set -euo pipefail
+          base="https://altflow-x2uaeo.freebuff.site"
+          files=(
+            index.html
+            favicon.png
+            altflow-mark.png
+            altflow-mark-96.webp
+            altflow-mark-192.webp
+            assets/index-_h4ZEbuU.css
+            assets/index-GjgEIirc.js
+            showcase/live-classic.webp
+            showcase/live-frosted.webp
+            showcase/live-liquid.webp
+            showcase/live-christmas.webp
+            showcase/liquid-speed.webp
+            showcase/liquid-modes.webp
+            showcase/liquid-wave.webp
+            showcase/liquid-saved.webp
+          )
+          for path in "${files[@]}"; do
+            mkdir -p "$(dirname "$path")"
+            curl --fail --silent --show-error --location "$base/$path" --output "$path"
+          done
+      - name: Commit website files to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html favicon.png altflow-mark.png altflow-mark-96.webp altflow-mark-192.webp assets showcase
+          if git diff --cached --quiet; then
+            echo "No website file changes to commit"
+          else
+            git commit -m "Add built AltFlow website files"
+            git push
+          fi
