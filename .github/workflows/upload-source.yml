@@ -25,7 +25,7 @@ jobs:
           mkdir -p source
           tar -xzf /tmp/source.tar.gz -C source
           ls -la source
-      - name: Write root README and build workflow
+      - name: Write root README
         run: |
           cat > README.md <<'EOF'
           # altflow-site
@@ -63,56 +63,6 @@ jobs:
           GitHub Actions workflow builds `source/` and copies the result to the root
           of `main`. Cloudflare Pages then deploys the new root.
           EOF
-          mkdir -p .github/workflows
-          cat > .github/workflows/build-site.yml <<'EOF2'
-          name: Build site from source
-
-          on:
-            push:
-              branches: [main]
-              paths:
-                - 'source/**'
-                - '.github/workflows/build-site.yml'
-            workflow_dispatch:
-
-          permissions:
-            contents: write
-
-          concurrency:
-            group: build-site
-            cancel-in-progress: false
-
-          jobs:
-            build:
-              runs-on: ubuntu-latest
-              steps:
-                - uses: actions/checkout@v4
-                  with:
-                    ref: main
-                - uses: oven-sh/setup-bun@v2
-                  with:
-                    bun-version: latest
-                - name: Build source
-                  working-directory: source
-                  run: |
-                    bun install --frozen-lockfile
-                    bun run build
-                - name: Publish built site to root
-                  run: |
-                    find . -mindepth 1 -maxdepth 1 \
-                      ! -name '.git' ! -name '.github' ! -name 'source' ! -name 'README.md' \
-                      -exec rm -rf {} +
-                    cp -a source/dist/. .
-                    git config user.name "github-actions[bot]"
-                    git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-                    git add -A
-                    if git diff --cached --quiet; then
-                      echo "No changes to publish."
-                    else
-                      git commit -m "Rebuild site from source"
-                      git push
-                    fi
-          EOF2
       - name: Build source
         working-directory: source
         run: |
@@ -125,9 +75,12 @@ jobs:
             ! -name '.git' ! -name '.github' ! -name 'source' ! -name 'README.md' \
             -exec rm -rf {} +
           cp -a source/dist/. .
-          git rm -q .github/workflows/upload-source.yml
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "Add website source code and rebuild site"
-          git push
+          if git diff --cached --quiet; then
+            echo "No changes to publish."
+          else
+            git commit -m "Add website source code and rebuild site"
+            git push
+          fi
