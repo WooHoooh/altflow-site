@@ -27,14 +27,36 @@ The build writes `dist/`. For Freebuff Sites, publish with `deploy.json`; its
 `worker/index.js` serves `dist/` through the `ASSETS` binding. Any static host
 can serve `dist/` directly.
 
+## Test
+
+```sh
+bun run test
+```
+
+Flies the level hundreds of times and checks that uneven spam crashes in the
+tunnels and that the same spam gets through with AltFlow. Run it after a change
+to the level, the physics or the port of the mod.
+
 ## Project layout
 
-- `index.html` — all page content: navigation, hero, How it works, Features,
-  Showcase, Download and footer.
-- `src/style.css` — design tokens and styles for every section.
-- `src/main.js` — mobile menu, scrollspy and the Showcase tabs.
-- `src/signal-field.js` — the animated dot-grid background and motion toggle.
-- `public/` — logo, favicon and the Showcase screenshots in `public/showcase/`.
+- `index.html` — the words of the page.
+- `src/main.js` — the playable level at the top, keys, pause menu, install tabs.
+- `src/assist.js` — AltFlow itself, ported from `src/assist.hpp` and
+  `src/main.cpp` of the mod. When the mod changes how it takes over, clicks or
+  hands back, change it here too. The defaults of `mod.json` are here as well.
+- `src/physics.js` — how the player moves, 240 ticks a second. The cube comes
+  from afterflow.org. The wave is exact, ship and swing are close to the
+  game but not a copy.
+- `src/flight.js` — one player with AltFlow on it, and the uneven hand that
+  plays the demo.
+- `src/level.js` — the level.
+- `src/labs.js` — the drawings in How it works, Speeds and Wave.
+- `src/panel.js` — the panel, rebuilt from `src/panel.cpp` of the mod.
+- `src/app.js` — settings, theme and log that all of these share.
+- `src/art.js`, `src/gd.js` — draw with the game art in `public/gd/`, taken over
+  from afterflow.org.
+- `src/style.css` — styles. The colours are the ones of the mod's panel.
+- `test/` — the level test.
 - `worker/index.js`, `deploy.json` — Freebuff Sites entrypoint and config.
 
 ## Source on GitHub
@@ -46,9 +68,9 @@ change to `source/` lands on `main`.
 
 ## Content to keep current
 
-- Version: `v2.14.7`.
-- Packages: `lumin.altflow.geode` for Geometry Dash 2.2091 (Geode 6.x) and
-  `lumin.altflow-2.2081.geode` for Geometry Dash 2.2081 (Geode 5.x), both on
-  the [AltFlow GitHub releases](https://github.com/WooHoooh/alt-flow/releases).
-- Download links, file sizes, the release date and the version number appear in
-  `index.html`. Update them there when a new release is published.
+- Download links always point at the latest GitHub release and the page reads
+  its version number from GitHub. `v2.14.7` in `index.html` and `src/app.js` is
+  only shown when GitHub cannot be reached.
+- The game and Geode versions are in the install section of `index.html`.
+- The file names must stay `lumin.altflow.geode` and
+  `lumin.altflow-2.2081.geode`.

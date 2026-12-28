@@ -9,11 +9,10 @@ Pages serves them directly from `main`, so do not edit them by hand.
 
 The full source code is in [`source/`](source/):
 
-- `source/index.html` — all page content
-- `source/src/style.css` — styles for every section
-- `source/src/main.js` — theme switch, mobile menu, scrollspy and Showcase tabs
-- `source/src/signal-field.js` — animated background and motion toggle
-- `source/public/` — logo, favicon, share image and Showcase captures
+- `source/index.html` — the words of the page
+- `source/src/` — the playable level, the port of the mod, the panel and styles
+- `source/public/` — logo, favicon, share image and game art
+- [`source/README.md`](source/README.md) — what each file does
 
 To run and build the site locally:
 
