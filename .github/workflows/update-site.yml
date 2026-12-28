@@ -1,0 +1,55 @@
+name: Update AltFlow site
+
+on:
+  push:
+    paths:
+      - .github/workflows/update-site.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Replace site files from production build
+        run: |
+          set -euo pipefail
+          URL="https://altflow-x2uaeo.freebuff.site"
+          files=(
+            index.html
+            favicon.png
+            altflow-mark.png
+            altflow-mark-96.webp
+            altflow-mark-192.webp
+            og-image.png
+            assets/index-BLGRzd3n.css
+            assets/index-DvlQJiEo.js
+            showcase/live-classic.webp
+            showcase/live-frosted.webp
+            showcase/live-liquid.webp
+            showcase/live-christmas.webp
+            showcase/liquid-speed.webp
+            showcase/liquid-modes.webp
+            showcase/liquid-wave.webp
+            showcase/liquid-saved.webp
+          )
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md ! -name .github -exec rm -rf {} +
+          for f in "${files[@]}"; do
+            mkdir -p "$(dirname "$f")"
+            curl -fsSL --retry 5 --retry-delay 2 "$URL/$f" -o "$f"
+          done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes"
+            exit 0
+          fi
+          git commit -m "Add social media meta tags and share image"
+          git push origin HEAD:main
