@@ -1,6 +1,11 @@
 name: Sync website source with AltFlow v2.15.0
 
-on: workflow_dispatch
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/sync-v215.yml'
+  workflow_dispatch:
 
 permissions:
   contents: write
