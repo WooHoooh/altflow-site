@@ -14,6 +14,7 @@ const ICONS = {
   modes: '<path d="M-7-4.5H-4.4M.8-4.5H7M-7 0H-.4M4.8 0H7M-7 4.5H-3.2M2 4.5H7"/><path stroke-width="2.5" d="M-1.8-5.9V-3.1M2.2-1.4V1.4M-.6 3.1V5.9"/>',
   wave: '<path d="M-6.2 5.6-2 .8 1 3.9 6.2-5.6M2.8-5.6H6.2V-2.2"/>',
   saved: '<path d="M-5.2 6.6V-4.5Q-5.2-6.4-3.3-6.4H3.3Q5.2-6.4 5.2-4.5V6.6L0 1.4Z"/>',
+  stats: '<path d="M-6.4 5.2H6.4"/><g fill="currentColor" stroke="none"><rect x="-5.7" y="-.7" width="3.2" height="6" rx="1.2"/><rect x="-1.6" y="-3.9" width="3.2" height="9.2" rx="1.2"/><rect x="2.5" y="-6.2" width="3.2" height="11.5" rx="1.2"/></g>',
   winter: FLAKE,
 }
 function svg(box, inside, props = {}) {
@@ -120,6 +121,37 @@ export function createPanel(host, { view, onClose, isReady, onPower }) {
         has ? el('div', { class: 'cell row' }, el('span', {}, LEVEL), el('small', {}, `${cfg.trigger} CPS`), twice('delete', 'Delete', 'Tap Delete again to remove this saved level', () => { resetAll(); toast('Saved level deleted') }))
           : el('div', { class: 'empty' }, el('b', {}, 'No saved levels yet'), el('small', {}, 'Change a setting in a level and it saves here.'))]
     }],
+    stats: ['Stats', () => {
+      // live calibration readings, like the Stats page of the mod
+      const make = (name, value, caption, ready, fill, { fromCenter = false, soft = false, mark = false } = {}) => {
+        const out = el('b'), small = el('small'), bar = el('i'), gauge = el('span', { class: `gauge${soft ? ' soft' : ''}${mark ? ' mark' : ''}` }, bar)
+        const card = el('div', { class: 'cell stat' }, el('span', { class: 'stat-name' }, name), out, small, gauge)
+        return {
+          card,
+          show(c) {
+            out.textContent = value(c); out.classList.toggle('is-off', !ready(c)); small.textContent = caption(c)
+            const f = fill(c)
+            if (fromCenter) { const v = clamp(f, -1, 1); gauge.style.setProperty('--l', `${Math.min(50, 50 + v * 50)}%`); gauge.style.setProperty('--w', `${Math.abs(v) * 50}%`) }
+            else gauge.style.setProperty('--w', `${clamp(f, 0, 1) * 100}%`)
+          },
+        }
+      }
+      const signed = (v, digits) => `${v >= 0 ? '+' : ''}${v.toFixed(digits)}`
+      const items = [
+        make('Tap interval', (c) => (c.timingReady ? `${c.meanIntervalMs.toFixed(1)} ms` : '--'), (c) => (c.timingReady ? `${c.taps} taps` : 'tap a few times'), (c) => c.timingReady, (c) => c.stability),
+        make('Consistency', (c) => (c.timingReady ? `${(c.stability * 100).toFixed(0)}%` : '--'), (c) => (c.timingReady ? `jitter ${c.jitterMs.toFixed(1)} ms` : 'tap a few times'), (c) => c.timingReady, (c) => c.stability, { soft: true }),
+        make('Hold time', (c) => (c.holdReady ? `${c.meanHoldMs.toFixed(0)} ms` : '--'), (c) => (c.holdReady ? 'average hold' : 'tap a few times'), (c) => c.holdReady, (c) => c.meanHoldMs / 250),
+        make('Ship drift', (c) => (c.driftReady ? `${signed(c.shipDrift, 1)} px` : '--'), (c) => (c.driftReady ? '0 = target height' : 'not active now'), (c) => c.driftReady, (c) => c.shipDrift / 40, { fromCenter: true, soft: true }),
+        make('Output CPS', (c) => (c.syncReady ? c.sentCps.toFixed(1) : '--'), (c) => (c.syncReady ? `target ${c.targetCps.toFixed(1)} CPS` : 'not active now'), (c) => c.syncReady, (c) => (c.targetCps > 0 ? c.sentCps / c.targetCps : 0)),
+        make('Wave steer', (c) => (c.waveReady ? `${(c.waveHold * 100).toFixed(0)}%  ${signed(c.waveSlope, 2)}` : '--'), (c) => (c.waveReady ? 'hold share / slope' : 'not active now'), (c) => c.waveReady, (c) => (c.waveReady ? c.waveHold : 0), { soft: true, mark: true }),
+        make('Hand-back', (c) => (c.handBackReady ? `${c.handBackMs.toFixed(0)} ms` : '--'), (c) => (c.handBackReady ? 'time to return control' : 'not active now'), (c) => c.handBackReady, (c) => c.handBackMs / 250),
+      ]
+      const c = view().calib
+      items.forEach((item) => item.show(c))
+      says.stats = items
+      const tips = el('div', { class: 'cell stat tips' }, el('b', {}, 'About readings'), el('span', {}, 'Numbers update while you play.'), el('small', {}, 'A reading appears when there is enough data.'))
+      return [head('Stats'), el('div', { class: 'stats' }, ...items.map((item) => item.card), tips)]
+    }],
     winter: ['Winter', () => {
       const s = ui.snow, flip = (name, key) => toggleRow(name, s[key], () => { s[key] = !s[key] })
       return [head('Winter'),
@@ -133,14 +165,14 @@ export function createPanel(host, { view, onClose, isReady, onPower }) {
   const KEYS = Object.keys(PAGES)
   const hints = {
     live: () => 'Saved for this level.', speed: () => 'Speeds are clicks per second.', modes: () => 'It only takes over in the modes you pick.',
-    wave: () => (cfg.control ? 'You steer directly: hold longer to climb, shorter to fall.' : 'Level holds your height, Up and Down lean from it.'), saved: () => 'Saved levels stay on this device.', winter: () => 'Saved with your settings, not per level.',
+    wave: () => (cfg.control ? 'You steer directly: hold longer to climb, shorter to fall.' : 'Level holds your height, Up and Down lean from it.'), saved: () => 'Saved levels stay on this device.', stats: () => 'Stats fill in as you tap. A reading appears when there is enough data.', winter: () => 'Saved with your settings, not per level.',
   }
 
   // ---- the frame stays, only what is inside changes
   const glide = el('span', { class: 'glide', 'aria-hidden': 'true' })
   const tabs = KEYS.map((key, i) => el('button', { class: 'tab', type: 'button', role: 'tab', onclick: () => { ui.page = i; armed = null; changed() } }, icon(key), PAGES[key][0]))
   const rail = el('div', { class: 'rail', role: 'tablist', 'aria-label': 'Panel pages', onkeydown: (event) => {
-    const by = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key], count = ui.theme === 'christmas' ? 6 : 5
+    const by = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key], count = ui.theme === 'christmas' ? 7 : 6
     if (by) { event.preventDefault(); ui.page = (ui.page + by + count) % count; changed(); tabs[ui.page].focus() }
   } }, glide, ...tabs)
   const body = el('div', { class: 'af-body', role: 'tabpanel' }), foot = el('div', { class: 'af-foot' }), snow = el('canvas', { class: 'flakes', 'aria-hidden': 'true' })
@@ -166,8 +198,8 @@ export function createPanel(host, { view, onClose, isReady, onPower }) {
     ver.textContent = ui.version
     power.textContent = cfg.enabled ? 'On' : 'Off'
     power.setAttribute('aria-pressed', String(cfg.enabled)); power.setAttribute('aria-label', `AltFlow is ${cfg.enabled ? 'on' : 'off'}`)
-    tabs[5].hidden = theme !== 'christmas'
-    rail.style.setProperty('--count', theme === 'christmas' ? 6 : 5)
+    tabs[6].hidden = theme !== 'christmas'
+    rail.style.setProperty('--count', theme === 'christmas' ? 7 : 6)
     tabs.forEach((tab, i) => { tab.setAttribute('aria-selected', String(i === page)); tab.tabIndex = i === page ? 0 : -1 })
     const key = KEYS[page]
     body.replaceChildren(...PAGES[key][1]())
@@ -175,7 +207,7 @@ export function createPanel(host, { view, onClose, isReady, onPower }) {
     if (isNew) body.scrollTop = 0
     looks.replaceChildren(el('span', {}, 'Theme'), ...THEMES.map((name) => pill(name[0].toUpperCase() + name.slice(1), () => {
       ui.theme = name; store.set('look', name)
-      if (name !== 'christmas' && ui.page === 5) ui.page = 0
+      if (name !== 'christmas' && ui.page === 6) ui.page = 0
       changed()
     }, { 'aria-pressed': String(name === theme) })))
     foot.replaceChildren(el('span', { class: 'hint' }, hints[key]()),
@@ -188,8 +220,12 @@ export function createPanel(host, { view, onClose, isReady, onPower }) {
   function place() { const tab = tabs[page]; if (tab) glide.style.translate = `${tab.offsetLeft}px ${tab.offsetTop}px` }
 
   const say = (node, text) => { if (node.textContent !== text) node.textContent = text }
-  // the numbers of the Live page, ten times a second
+  // the numbers of the Live page and the Stats page, ten times a second
   function live() {
+    if (KEYS[page] === 'stats') {
+      if (says.stats) { const c = view().calib; says.stats.forEach((item) => item.show(c)) }
+      return
+    }
     if (KEYS[page] !== 'live') return
     const v = view(), name = NAMES[v.mode]
     says.card.dataset.state = !cfg.enabled ? 'off' : v.active ? 'on' : 'watch'

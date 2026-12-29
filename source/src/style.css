@@ -270,6 +270,21 @@ input[type=range]::-moz-range-thumb { width: 2.5rem; height: 2.5rem; border: 0; 
 .is-winter .seg button { min-height: 2rem; }
 .is-winter .switch { height: 1.9rem; width: 3.7rem; }
 .is-winter [aria-checked=true] > .switch::after { translate: 1.8rem 0; }
+/* Stats page: two columns of compact cards with calm gauges */
+.stats { flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4, minmax(4.9rem, 1fr)); gap: .5rem 1rem; }
+.stat { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: space-between; gap: .15rem .6rem; min-height: 0; padding: .8rem 1.2rem 1rem; border-radius: 1.3rem; }
+.stat-name { align-self: center; color: var(--mute); font-size: .95rem; }
+.stat > b { justify-self: end; font-weight: 600; font-size: 1.25rem; line-height: 1.25; font-variant-numeric: tabular-nums; white-space: pre; }
+.stat > b.is-off { color: var(--mute); }
+.stat > small { grid-column: 1 / -1; color: var(--mute); font-size: .86rem; line-height: 1.3; }
+.gauge { position: relative; grid-column: 1 / -1; align-self: end; height: .22rem; margin-top: .35rem; border-radius: 1rem; background: color-mix(in srgb, var(--ink) 12%, transparent); }
+.gauge i { position: absolute; left: var(--l, 0%); top: 0; bottom: 0; width: var(--w, 0%); max-width: 100%; border-radius: 1rem; background: var(--p); }
+.gauge.soft i { background: var(--s); }
+.gauge.mark::before { content: ""; position: absolute; z-index: 1; left: 50%; top: -.22rem; bottom: -.22rem; width: 1.5px; background: color-mix(in srgb, var(--ink) 32%, transparent); }
+.stat.tips { align-content: center; gap: .2rem; }
+.stat.tips b { justify-self: start; color: var(--s); font-weight: 600; font-size: .95rem; }
+.stat.tips span { color: var(--sub); font-size: .86rem; line-height: 1.3; }
+.stat.tips small { grid-column: auto; }
 .looks { grid-column: 2; display: flex; align-items: center; gap: .7rem; color: var(--sub); }
 .looks > span { margin: 0 auto 0 .4rem; }
 .looks .pill { min-width: 7.1rem; padding-inline: .8rem; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ink) 9%, transparent); }
@@ -380,6 +395,11 @@ input[type=range]::-moz-range-thumb { width: 2.5rem; height: 2.5rem; border: 0; 
   .cap { width: 11.4rem; }
   .tiles { grid-template-columns: 1fr 1fr; gap: .7rem; }
   .tile { min-height: 7rem; gap: .5rem; }
+  .stats { grid-template-rows: repeat(4, minmax(4.6rem, 1fr)); gap: .4rem .6rem; }
+  .stat { padding: .65rem .8rem .85rem; gap: .1rem .4rem; }
+  .stat-name, .stat > small { font-size: .8rem; }
+  .stat > b { font-size: 1.02rem; }
+  .stat.tips b, .stat.tips span { font-size: .8rem; }
   .mode { width: 3.2rem; height: 3.2rem; }
   .paths { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .paths .trail { width: 5rem; }

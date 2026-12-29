@@ -23,7 +23,7 @@ export const cfg = defaults()
 export const THEMES = ['classic', 'frosted', 'liquid', 'christmas']
 const saved = store.get('look', 'classic')
 export const ui = {
-  page: 0, theme: THEMES.includes(saved) ? saved : 'classic', showCps: true, version: 'v2.14.7',
+  page: 0, theme: THEMES.includes(saved) ? saved : 'classic', showCps: true, version: 'v2.15.0',
   snow: { on: true, motion: true, preset: 'classic', glass: 'liquid', density: 70, opacity: 100, speed: 100, size: 100, wind: 60, quality: 'high', lights: true, decor: true },
 }
 export const isDefault = () => JSON.stringify(cfg) === JSON.stringify(defaults())

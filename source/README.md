@@ -41,9 +41,11 @@ to the level, the physics or the port of the mod.
 
 - `index.html` — the words of the page.
 - `src/main.js` — the playable level at the top, keys, pause menu, install tabs.
-- `src/assist.js` — AltFlow itself, ported from `src/assist.hpp` and
-  `src/main.cpp` of the mod. When the mod changes how it takes over, clicks or
-  hands back, change it here too. The defaults of `mod.json` are here as well.
+- `src/assist.js` — AltFlow itself, ported from `src/assist.hpp`,
+  `src/wave_assist.hpp`, `src/ship_assist.hpp`, `src/input_logic.hpp` and
+  `src/main.cpp` of the mod. When the mod changes how it takes over, clicks,
+  steers, ships or hands back, change it here too. The defaults of `mod.json`
+  are here as well.
 - `src/physics.js` — how the player moves, 240 ticks a second. The cube comes
   from afterflow.org. The wave is exact, ship and swing are close to the
   game but not a copy.
@@ -51,7 +53,8 @@ to the level, the physics or the port of the mod.
   plays the demo.
 - `src/level.js` — the level.
 - `src/labs.js` — the drawings in How it works, Speeds and Wave.
-- `src/panel.js` — the panel, rebuilt from `src/panel.cpp` of the mod.
+- `src/panel.js` — the panel, rebuilt from `src/panel.cpp` of the mod,
+  including the Stats page.
 - `src/app.js` — settings, theme and log that all of these share.
 - `src/art.js`, `src/gd.js` — draw with the game art in `public/gd/`, taken over
   from afterflow.org.
@@ -69,8 +72,8 @@ change to `source/` lands on `main`.
 ## Content to keep current
 
 - Download links always point at the latest GitHub release and the page reads
-  its version number from GitHub. `v2.14.7` in `index.html` and `src/app.js` is
-  only shown when GitHub cannot be reached.
+  its version number from GitHub. `v2.15.0` in `index.html` and `src/app.js` is
+  only shown when GitHub cannot be reached. Check it when a new release is out.
 - The game and Geode versions are in the install section of `index.html`.
 - The file names must stay `lumin.altflow.geode` and
   `lumin.altflow-2.2081.geode`.
