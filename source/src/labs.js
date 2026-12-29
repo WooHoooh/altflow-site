@@ -163,11 +163,16 @@ export function createLabs({ colors, isReady }) {
     const body = start(-6, 200, 'wave'); body.ground = false
     const { path } = fly({ cfg: own, body, length: wide - 0.8, hand: steady })
     const enter = path.find(([x]) => x >= 0), shift = enter ? from - enter[1] : 0, seen = []
-    for (const [x, y, isSync] of path) if (x >= 0) { const at = y + shift; if (at > tall - 2.4) break; seen.push([x, Math.max(at, -1 / 3), isSync]) }
+    // a rising path stops near the top of the sky; a falling path may start high and stops at the ground
+    for (const [x, y, isSync] of path) if (x >= 0) {
+      const at = y + shift
+      if ((at > tall - 2.4 && lean >= 0) || at < 0) break
+      seen.push([x, at, isSync])
+    }
     const end = seen.at(-1), before = seen.at(-4) || end
     Art.sky(c, w, ground, u, 4, sky); Art.ground(c, w, h, ground, u, 3, dirt, under)
     drawPath(c, seen, X, Y, 5)
-    Art.icon(c, 'wave', X(end[0]), Y(end[1] + 0.5), u, -Math.sign(end[1] - before[1] || 0) * Math.PI / 4, ...look().player)
+    if (end) Art.icon(c, 'wave', X(end[0]), Y(end[1] + 0.5), u, -Math.sign(end[1] - before[1] || 0) * Math.PI / 4, ...look().player)
     const share = Math.round((0.5 + 0.5 * Math.tan((cfg.angle * Math.PI) / 180)) * 100)
     $('#waveSays').textContent = isLevel ? `Every click is held for half of its time, ${cfg.wave} times a second. The wave stays where you started.`
       : isSteer ? `${hold === 50 ? 'Half and half flies level.' : `${hold > 50 ? 'Longer holds climb' : 'Shorter holds fall'}, ${Math.abs(hold - 50) > 25 ? 'and this is steep' : 'a little at a time'}.`} The clicks stay at ${cfg.wave} a second. Try it in the level with your own clicks.`
