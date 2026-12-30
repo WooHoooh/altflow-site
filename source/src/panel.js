@@ -1,30 +1,32 @@
-// The panel of the mod, rebuilt from src/panel.cpp: the same pages, words, limits and steps.
-import { MODES } from './assist.js'
+// The panel of the mod, rebuilt from src/panel.cpp and Afterflow UI: six pages (Live, Speed,
+// Modes, Saved, Stats, Settings), the same words, limits, steps and questions.
+import { MODES, PRESET_KEYS, defaults } from './assist.js'
 import { Art } from './art.js'
-import { calm, cfg, changed, clearLog, clamp, el, flakes, isDefault, log, logged, look, resetAll, store, THEMES, ui } from './app.js'
+import {
+  calm, cfg, changed, clearLog, clamp, el, flakes, isDefault, log, logged, look, resetAll, resetEverything,
+  store, THEMES, themeNow, titleCase, ui,
+} from './app.js'
 
 const NAMES = { cube: 'Cube', ship: 'Ship', ball: 'Ball', ufo: 'UFO', wave: 'Wave', robot: 'Robot', spider: 'Spider', swing: 'Swing' }
 const LEVEL = 'AltFlow Demo'
 
-// ---- the sidebar icons, the shapes of src/side_icons.hpp
-const FLAKE = [0, 60, 120].map((a) => `<g transform="rotate(${a})"><path d="M-7 0H7M4.2 0 5.7-1.9M4.2 0 5.7 1.9M-4.2 0-5.7-1.9M-4.2 0-5.7 1.9"/></g>`).join('')
+// ---- the sidebar icons, the shapes of Afterflow UI ----
 const ICONS = {
-  live: '<path d="M-6.6-5.2-2 0-6.6 5.2M.8 5.2H6.6"/>',
-  speed: '<circle cy=".9" r="5.1"/><path d="M-2.2-6.2H2.2M0-4.2V-6.2M0 .9 2.5-1.4"/>',
-  modes: '<path d="M-7-4.5H-4.4M.8-4.5H7M-7 0H-.4M4.8 0H7M-7 4.5H-3.2M2 4.5H7"/><path stroke-width="2.5" d="M-1.8-5.9V-3.1M2.2-1.4V1.4M-.6 3.1V5.9"/>',
-  wave: '<path d="M-6.2 5.6-2 .8 1 3.9 6.2-5.6M2.8-5.6H6.2V-2.2"/>',
-  saved: '<path d="M-5.2 6.6V-4.5Q-5.2-6.4-3.3-6.4H3.3Q5.2-6.4 5.2-4.5V6.6L0 1.4Z"/>',
-  stats: '<path d="M-6.4 5.2H6.4"/><g fill="currentColor" stroke="none"><rect x="-5.7" y="-.7" width="3.2" height="6" rx="1.2"/><rect x="-1.6" y="-3.9" width="3.2" height="9.2" rx="1.2"/><rect x="2.5" y="-6.2" width="3.2" height="11.5" rx="1.2"/></g>',
-  winter: FLAKE,
+  live: '<path d="m4 17 6-6-6-6"/><path d="M12 19h8"/>',
+  speed: '<path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/>',
+  modes: '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
+  saved: '<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>',
+  stats: '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+  settings: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
 }
 function svg(box, inside, props = {}) {
   const holder = document.createElement('template')
-  holder.innerHTML = `<svg viewBox="${box}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inside}</svg>`
+  holder.innerHTML = `<svg viewBox="${box}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inside}</svg>`
   const node = holder.content.firstElementChild
   for (const [key, value] of Object.entries(props)) node.setAttribute(key, value)
   return node
 }
-const icon = (name) => svg('-8.8 -8.8 17.6 17.6', ICONS[name], { class: 'ico' })
+const icon = (name) => svg('0 0 24 24', ICONS[name], { class: 'ico' })
 
 // a tiny picture of the wave's trail, tilted as far as the angle says
 export function trailPicture(dir, angle) {
@@ -56,7 +58,7 @@ function garland() {
   }).join('')
   return svg('0 0 800 40', `<path stroke="#2f7d55" stroke-width="2.4" d="M8 6${Array.from({ length: 13 }, (_, i) => `Q${10 + i * 60} 22 ${40 + i * 60} ${13 + 5 * Math.sin(i * 1.05)}`).join('')}Q790 22 792 6"/>${bulbs}<path fill="#ffe9b8" stroke="none" d="m400 2 3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z"/>`, { class: 'garland', preserveAspectRatio: 'none' })
 }
-const holly = () => svg('0 0 40 30', '<path fill="#2f7d55" stroke="#1d5539" stroke-width="1" d="M19 17C14 8 7 6 2 8c3 3 2 5 1 8 6 0 10 1 16 1ZM21 17c5-9 12-11 17-9-3 3-2 5-1 8-6 0-10 1-16 1Z"/><g fill="#b63c33" stroke="none"><circle cx="17" cy="20" r="3.6"/><circle cx="23" cy="20" r="3.6"/><circle cx="20" cy="15.500" r="3.6"/></g>', { class: 'holly' })
+const holly = () => svg('0 0 40 30', '<path fill="#2f7d55" stroke="#1d5539" stroke-width="1" d="M19 17C14 8 7 6 2 8c3 3 2 5 1 8 6 0 10 1 16 1ZM21 17c5-9 12-11 17-9-3 3-2 5-1 8-6 0-10 1-16 1Z"/><g fill="#b63c33" stroke="none"><circle cx="17" cy="20" r="3.6"/><circle cx="23" cy="20" r="3.6"/><circle cx="20" cy="15.5" r="3.6"/></g>', { class: 'holly' })
 
 // ---- the parts every page is made of
 const pill = (text, onclick, props = {}) => el('button', { class: 'cell pill', type: 'button', onclick, ...props }, text)
@@ -64,8 +66,18 @@ const head = (text, ...more) => el('div', { class: 'af-top' }, el('strong', {}, 
 const toggleRow = (name, isOn, flip) => el('button', { class: 'cell row', type: 'button', role: 'switch', 'aria-checked': String(isOn), onclick: () => { flip(); changed() } }, el('span', {}, name), el('span', { class: 'switch', 'aria-hidden': 'true' }))
 const choose = (list, now, pick, label) => el('div', { class: 'cell seg', role: 'group', 'aria-label': label }, ...list.map(([key, name]) => el('button', { type: 'button', 'aria-pressed': String(key === now), onclick: () => { pick(key); changed() } }, name)))
 
+const TOUR = [
+  [0, 'Quick tour', "Spam fast enough and the assist takes over at a steady speed. Here's how it works."],
+  [0, 'Live', "Your CPS while you play. It turns green and shows the assist's speed when it's on."],
+  [1, 'Trigger CPS', 'Spam this fast or faster and it takes over. Stop and you get control back.'],
+  [1, 'CPS by mode', 'How fast it clicks in each mode. Higher wave CPS makes a tighter zigzag.'],
+  [2, 'Modes', 'Tap a gamemode to let the assist help there. Ship, wave, UFO and swing start on.'],
+  [2, 'Wave path', 'Level keeps the wave flat. Up and Down tilt it, like climbing or falling wave spam.'],
+  [0, "You're set", 'Open the panel in the game with F5 or the Alt Flow button in the pause menu, then spam a ship section.'],
+]
+
 export function createPanel(host, { view, onClose, isReady, onPower }) {
-  let page = -1, theme = '', shownLog = -1, armed = null, armTimer = 0, toastTimer = 0, says = {}
+  let page = -1, theme = '', shownLog = -1, toastTimer = 0, says = {}, dialogBox = null, dialogReturn = null
   const self = {}
 
   function stepper(name, of, key, min, max, step = 1, { suffix = '', isOff = false } = {}) {
@@ -77,48 +89,88 @@ export function createPanel(host, { view, onClose, isReady, onPower }) {
     const by = (dir) => el('button', { type: 'button', 'aria-label': `${name} ${dir < 0 ? 'down' : 'up'}`, disabled: isOff || (dir < 0 ? of[key] <= min : of[key] >= max), onclick: () => { of[key] = clamp(of[key] + dir * step, min, max); changed() } }, dir < 0 ? '−' : '+')
     return el('div', { class: `cell row step${isOff ? ' off' : ''}` }, el('span', {}, name), el('div', { class: 'cap' }, by(-1), out, by(1), range))
   }
-  // Delete and Reset want a second tap, like in the mod
-  function twice(key, text, hint, act, props = {}) {
-    const isArmed = armed === key
-    return pill(isArmed ? 'Sure?' : text, () => {
-      clearTimeout(armTimer)
-      if (isArmed) { armed = null; act(); changed(); return }
-      armed = key; armTimer = setTimeout(() => { armed = null; draw() }, 2500)
-      toast(hint); draw()
-    }, { ...props, class: `cell pill${isArmed ? ' hot' : ''}` })
-  }
   function toast(text) {
     clearTimeout(toastTimer)
     says.toast.textContent = text; says.toast.classList.add('on')
     toastTimer = setTimeout(() => says.toast.classList.remove('on'), 1800)
   }
+  // a clear question before anything is deleted or reset (afui::Dialog in the mod)
+  function closeDialog() {
+    if (!dialogBox) return
+    const back = dialogReturn
+    dialogBox.remove(); dialogBox = null; dialogReturn = back
+    if (back?.isConnected) back.focus({ preventScroll: true })
+  }
+  function openDialog(title, text, closeLabel, onCloseDialog, actionLabel, onAction, danger = false) {
+    closeDialog()
+    dialogReturn = document.activeElement
+    const cancel = pill(closeLabel, () => { closeDialog(); onCloseDialog?.() })
+    const act = actionLabel ? pill(actionLabel, () => { closeDialog(); onAction?.() }, { class: `cell pill${danger ? ' danger' : ' primary'}` }) : null
+    const box = el('div', { class: 'ask-box', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': title },
+      el('b', {}, title), el('p', {}, text), el('div', { class: 'ask-buttons' }, cancel, act))
+    dialogBox = el('div', { class: 'ask', onclick: (event) => { if (event.target === dialogBox) { closeDialog(); onCloseDialog?.() } },
+      onkeydown: (event) => { if (event.key === 'Escape') { event.stopPropagation(); closeDialog(); onCloseDialog?.() } } }, box)
+    root.append(dialogBox)
+    ;(act || cancel).focus({ preventScroll: true })
+  }
+  function ask(title, text, actionLabel, run) {
+    openDialog(title, text, 'Cancel', null, actionLabel, () => { run(); changed() }, true)
+  }
+  function showTour(index) {
+    const [at, title, text] = TOUR[index], last = index + 1 === TOUR.length
+    if (ui.page !== at) { ui.page = at; changed() }
+    openDialog(title, text, last ? 'Done' : 'Skip', null, last ? null : 'Next', last ? null : () => showTour(index + 1))
+  }
+  function applyRecommended() {
+    const base = defaults()
+    for (const key of PRESET_KEYS) cfg[key] = base[key]
+    cfg.on = { ...base.on }
+  }
 
   const PAGES = {
     live: ['Live', () => {
-      says.count = el('strong'); says.state = el('span', { class: 'state' }); says.big = el('b'); says.caption = el('small'); says.one = el('span'); says.two = el('small')
+      says.state = el('span', { class: 'state' }); says.big = el('b'); says.caption = el('small'); says.one = el('span'); says.two = el('small')
       says.card = el('div', { class: 'cell status' }, says.state, says.big, says.caption, el('hr'), says.one, says.two)
       says.feed = el('div', { class: 'cell feed' })
       shownLog = -1
-      return [el('div', { class: 'af-top' }, says.count, pill('Clear', () => { clearLog(); live() })),
-        el('div', { class: 'two live' }, el('div', { class: 'stack' }, says.card, toggleRow('CPS on screen', ui.showCps, () => { ui.showCps = !ui.showCps })), says.feed)]
+      return [toggleRow('Alt Flow', cfg.enabled, onPower),
+        el('div', { class: 'two live' },
+          el('div', { class: 'stack' }, says.card),
+          el('div', { class: 'stack' }, el('div', { class: 'af-top' }, el('strong', {}, 'Activity'), pill('Clear', () => { clearLog(); live() })), says.feed))]
     }],
     speed: ['Speed', () => [head('Speed'),
       el('div', { class: 'two' },
-        el('div', { class: 'stack' }, el('small', {}, 'Behavior'), stepper('Trigger CPS', cfg, 'trigger', 3, 30), stepper('Hold', cfg, 'hold', 10, 90, 5, { suffix: '%' }),
-          toggleRow('Go straight', cfg.straight, () => { cfg.straight = !cfg.straight }), toggleRow('Quick start', cfg.quick, () => { cfg.quick = !cfg.quick }), toggleRow('Match my speed', cfg.match, () => { cfg.match = !cfg.match })),
-        el('div', { class: 'stack' }, el('small', {}, 'CPS by mode'), ...[['Ship', 'ship'], ['Wave', 'wave'], ['UFO', 'ufo'], ['Swing', 'swing'], ['Other modes', 'other']].map(([name, key]) => stepper(name, cfg, key, 2, 60))))]],
-    modes: ['Modes', () => [head('Modes'),
-      el('div', { class: 'tiles' }, ...MODES.map((mode) => el('button', { class: 'cell tile', type: 'button', 'aria-pressed': String(cfg.on[mode]), onclick: () => { cfg.on[mode] = !cfg.on[mode]; changed() } }, modePicture(mode, isReady()), NAMES[mode])))]],
-    wave: ['Wave', () => {
-      const isTilted = !cfg.control && cfg.path !== 'level'
-      return [head('Wave'), toggleRow('Controllable wave', cfg.control, () => { cfg.control = !cfg.control }),
-        el('div', { class: 'tiles paths' }, ...[['level', 'Level', 0], ['up', 'Up', 1], ['down', 'Down', -1]].map(([key, name, dir]) => el('button', { class: 'cell tile', type: 'button', 'aria-pressed': String(!cfg.control && cfg.path === key), onclick: () => { cfg.path = key; cfg.control = false; changed() } }, trailPicture(dir, cfg.angle), name))),
-        stepper('Angle (degrees)', cfg, 'angle', 5, 35, 5, { isOff: !isTilted })]
+        el('div', { class: 'stack' }, el('small', {}, 'Behavior'),
+          stepper('Trigger CPS', cfg, 'trigger', 3, 30),
+          stepper('Hold', cfg, 'hold', 10, 90, 5, { suffix: '%' }),
+          toggleRow('Dodge walls', cfg.lookAhead, () => { cfg.lookAhead = !cfg.lookAhead }),
+          toggleRow('Go straight', cfg.straight, () => { cfg.straight = !cfg.straight }),
+          toggleRow('Quick start', cfg.quick, () => { cfg.quick = !cfg.quick }),
+          toggleRow('Match my speed', cfg.match, () => { cfg.match = !cfg.match }),
+          el('div', { class: 'cell row' }, el('span', {}, 'Hand-back'), choose([['quick', 'Quick'], ['original', 'Original']], cfg.handBack, (key) => { cfg.handBack = key }, 'Hand-back'))),
+        el('div', { class: 'stack' }, el('small', {}, 'CPS by mode'),
+          ...[['Ship', 'ship'], ['Wave', 'wave'], ['UFO', 'ufo'], ['Swing', 'swing'], ['Other modes', 'other']].map(([name, key]) => stepper(name, cfg, key, 2, 60)),
+          el('div', { class: 'row-actions' }, pill('Recommended', () => { applyRecommended(); toast('Recommended settings applied') }))))]],
+    modes: ['Modes', () => {
+      const list = [head('Modes'), el('p', { class: 'hint-line' }, 'It only takes over in the modes you pick.'),
+        el('div', { class: 'tiles' }, ...MODES.map((mode) => el('button', { class: 'cell tile', type: 'button', 'aria-pressed': String(cfg.on[mode]), onclick: () => { cfg.on[mode] = !cfg.on[mode]; changed() } }, modePicture(mode, isReady()), NAMES[mode]))),
+        head('Wave'), toggleRow('Controllable wave', cfg.control, () => { cfg.control = !cfg.control })]
+      if (cfg.control) list.push(el('p', { class: 'hint-line' }, 'You steer directly: hold longer to climb, shorter to fall.'))
+      else {
+        list.push(el('div', { class: 'cell row' }, el('span', {}, 'Wave path'), choose([['level', 'Level'], ['up', 'Up'], ['down', 'Down']], cfg.path, (key) => { cfg.path = key; cfg.control = false }, 'Wave path')))
+        if (cfg.path !== 'level') list.push(stepper('Angle (degrees)', cfg, 'angle', 5, 35, 5))
+      }
+      return list
     }],
     saved: ['Saved', () => {
       const has = !isDefault()
-      return [head(`Saved levels (${has ? 1 : 0})`, twice('clear', 'Clear all', 'Tap Clear all again to delete every saved level', () => { resetAll(); toast('All saved levels cleared') }, { disabled: !has })),
-        has ? el('div', { class: 'cell row' }, el('span', {}, LEVEL), el('small', {}, `${cfg.trigger} CPS`), twice('delete', 'Delete', 'Tap Delete again to remove this saved level', () => { resetAll(); toast('Saved level deleted') }))
+      return [head('This level',
+          pill('Save', () => toast('Level saved')),
+          pill('Reset level', () => ask('Reset level', 'This level goes back to your default settings.', 'Reset level', () => { resetAll(); toast('Level reset to default') }), { class: 'cell pill danger' })),
+        head(`Saved levels (${has ? 1 : 0})`,
+          pill('Clear all', () => ask('Clear all', 'Every saved level is deleted. This cannot be undone.', 'Clear all', () => { resetAll(); toast('All saved levels cleared') }), { disabled: !has })),
+        has ? el('div', { class: 'cell row' }, el('span', {}, LEVEL), el('small', {}, `${cfg.trigger} CPS`),
+          pill('Delete', () => ask('Delete', LEVEL, 'Delete', () => { resetAll(); toast('Saved level deleted') }), { class: 'cell pill danger', 'aria-label': `Delete ${LEVEL}` }))
           : el('div', { class: 'empty' }, el('b', {}, 'No saved levels yet'), el('small', {}, 'Change a setting in a level and it saves here.'))]
     }],
     stats: ['Stats', () => {
@@ -152,68 +204,63 @@ export function createPanel(host, { view, onClose, isReady, onPower }) {
       const tips = el('div', { class: 'cell stat tips' }, el('b', {}, 'About readings'), el('span', {}, 'Numbers update while you play.'), el('small', {}, 'A reading appears when there is enough data.'))
       return [head('Stats'), el('div', { class: 'stats' }, ...items.map((item) => item.card), tips)]
     }],
-    winter: ['Winter', () => {
-      const s = ui.snow, flip = (name, key) => toggleRow(name, s[key], () => { s[key] = !s[key] })
-      return [head('Winter'),
-        el('div', { class: 'two tight' }, flip('Snowfall', 'on'), flip('Snow motion', 'motion')),
-        choose([['gentle', 'Gentle'], ['classic', 'Classic'], ['heavy', 'Heavy'], ['blizzard', 'Blizzard']], s.preset, (key) => { s.preset = key }, 'Snow'),
-        el('div', { class: 'cell row' }, el('span', {}, 'Glass'), choose([['liquid', 'Liquid'], ['frosted', 'Frosted']], s.glass, (key) => { s.glass = key }, 'Glass')),
-        el('div', { class: 'two tight' }, stepper('Density', s, 'density', 5, 100, 5), stepper('Opacity', s, 'opacity', 20, 100, 5), stepper('Fall speed', s, 'speed', 25, 200, 5), stepper('Flake size', s, 'size', 50, 160, 5), stepper('Wind', s, 'wind', 0, 100, 5),
-          choose([['low', 'Low'], ['medium', 'Medium'], ['high', 'High']], s.quality, (key) => { s.quality = key }, 'Quality'), flip('Fairy lights', 'lights'), flip('Decorations', 'decor'))]
+    settings: ['Settings', () => {
+      const now = themeNow()
+      return [head('Theme'),
+        el('div', { class: 'themes', role: 'group', 'aria-label': 'Theme' }, ...THEMES.map((t) => el('button', {
+          type: 'button', class: 'theme-dot', 'aria-pressed': String(t.name === ui.theme), 'aria-label': titleCase(t.name), title: titleCase(t.name),
+          style: { '--a': t.primary, '--b': t.gradient ? t.secondary : t.primary },
+          onclick: () => { ui.theme = t.name; store.set('look', t.name); changed() },
+        }))),
+        el('p', { class: 'theme-name' }, titleCase(now.name), now.snow ? ' · snow' : ''),
+        head('Panel'),
+        el('div', { class: 'two tight' },
+          toggleRow('Animations', ui.animations, () => { ui.animations = !ui.animations; store.set('animations', ui.animations) }),
+          toggleRow('CPS on screen', ui.showCps, () => { ui.showCps = !ui.showCps; store.set('showCps', ui.showCps) })),
+        toggleRow('Check for updates', ui.updates, () => { ui.updates = !ui.updates; store.set('updates', ui.updates) }),
+        head('Alt Flow', pill('Quick tour', () => showTour(0)), pill('All settings', () => toast('In the game this opens the Geode settings'))),
+        el('div', { class: 'row-actions' }, pill('Reset all settings', () => ask('Reset all settings', 'Every setting goes back to how it was at the start.', 'Reset', () => { resetEverything(); toast('All settings reset') }), { class: 'cell pill danger' }))]
     }],
   }
   const KEYS = Object.keys(PAGES)
-  const hints = {
-    live: () => 'Saved for this level.', speed: () => 'Speeds are clicks per second.', modes: () => 'It only takes over in the modes you pick.',
-    wave: () => (cfg.control ? 'You steer directly: hold longer to climb, shorter to fall.' : 'Level holds your height, Up and Down lean from it.'), saved: () => 'Saved levels stay on this device.', stats: () => 'Stats fill in as you tap. A reading appears when there is enough data.', winter: () => 'Saved with your settings, not per level.',
-  }
 
   // ---- the frame stays, only what is inside changes
   const glide = el('span', { class: 'glide', 'aria-hidden': 'true' })
-  const tabs = KEYS.map((key, i) => el('button', { class: 'tab', type: 'button', role: 'tab', onclick: () => { ui.page = i; armed = null; changed() } }, icon(key), PAGES[key][0]))
+  const tabs = KEYS.map((key, i) => el('button', { class: 'tab', type: 'button', role: 'tab', onclick: () => { ui.page = i; changed() } }, icon(key), PAGES[key][0]))
   const rail = el('div', { class: 'rail', role: 'tablist', 'aria-label': 'Panel pages', onkeydown: (event) => {
-    const by = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key], count = ui.theme === 'christmas' ? 7 : 6
+    const by = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key], count = KEYS.length
     if (by) { event.preventDefault(); ui.page = (ui.page + by + count) % count; changed(); tabs[ui.page].focus() }
   } }, glide, ...tabs)
-  const body = el('div', { class: 'af-body', role: 'tabpanel' }), foot = el('div', { class: 'af-foot' }), snow = el('canvas', { class: 'flakes', 'aria-hidden': 'true' })
-  const looks = el('div', { class: 'looks' }), power = el('button', { class: 'cell power', type: 'button', onclick: onPower })
+  const body = el('div', { class: 'af-body', role: 'tabpanel' }), snow = el('canvas', { class: 'flakes', 'aria-hidden': 'true' })
+  const power = el('button', { class: 'cell power', type: 'button', onclick: onPower })
   const ver = el('span', { class: 'af-ver' })
   says.toast = el('p', { class: 'toast', role: 'status' })
   const root = el('div', { class: 'af', role: 'group', tabindex: -1, 'aria-label': 'AltFlow panel' },
     el('span', { class: 'skin', 'aria-hidden': 'true' }), snow, garland(), holly(),
     el('span', { class: 'af-logo' }, el('img', { src: '/altflow-mark-96.webp', alt: '', width: 44, height: 44 })),
-    el('div', { class: 'af-head' }, el('span', { class: 'af-title' }, 'Alt Flow'), ver, power, el('button', { class: 'af-x', type: 'button', 'aria-label': 'Close the panel', onclick: onClose }, svg('-8 -8 16 16', '<path d="M-4-4 4 4M4-4-4 4"/>'))),
-    rail, body, looks, foot, says.toast)
+    el('div', { class: 'af-head' }, el('span', { class: 'af-title' }, 'Alt Flow'), ver, power, el('button', { class: 'af-x', type: 'button', 'aria-label': 'Close the panel', onclick: onClose }, svg('0 0 24 24', '<path d="M18 6 6 18M6 6l12 12"/>'))),
+    rail, body, says.toast)
   host.append(root)
 
   function draw() {
-    const all = () => [...root.querySelectorAll('button, input')], at = all().indexOf(document.activeElement)
+    const all = () => [...root.querySelectorAll('.af-head button, .rail button, .af-body button, .af-body input')], at = all().indexOf(document.activeElement)
     const isNew = page !== ui.page
     page = ui.page; theme = ui.theme
+    const now = themeNow()
     root.dataset.theme = theme
-    root.dataset.glass = theme === 'christmas' ? ui.snow.glass : theme
-    root.classList.toggle('has-lights', theme === 'christmas' && ui.snow.lights)
-    root.classList.toggle('has-decor', theme === 'christmas' && ui.snow.decor)
-    root.classList.toggle('calm', !ui.snow.motion)
+    root.classList.toggle('has-snow', !!now.snow)
+    root.classList.toggle('has-lights', now.snow && ui.animations)
+    root.classList.toggle('has-decor', now.snow && ui.animations)
+    root.classList.toggle('calm', calm || !ui.animations)
     ver.textContent = ui.version
     power.textContent = cfg.enabled ? 'On' : 'Off'
     power.setAttribute('aria-pressed', String(cfg.enabled)); power.setAttribute('aria-label', `AltFlow is ${cfg.enabled ? 'on' : 'off'}`)
-    tabs[6].hidden = theme !== 'christmas'
-    rail.style.setProperty('--count', theme === 'christmas' ? 7 : 6)
+    rail.style.setProperty('--count', KEYS.length)
     tabs.forEach((tab, i) => { tab.setAttribute('aria-selected', String(i === page)); tab.tabIndex = i === page ? 0 : -1 })
     const key = KEYS[page]
-    body.replaceChildren(...PAGES[key][1]())
+    body.replaceChildren(el('div', { class: 'page' }, ...PAGES[key][1]()))
     body.className = `af-body is-${key}`
     if (isNew) body.scrollTop = 0
-    looks.replaceChildren(el('span', {}, 'Theme'), ...THEMES.map((name) => pill(name[0].toUpperCase() + name.slice(1), () => {
-      ui.theme = name; store.set('look', name)
-      if (name !== 'christmas' && ui.page === 6) ui.page = 0
-      changed()
-    }, { 'aria-pressed': String(name === theme) })))
-    foot.replaceChildren(el('span', { class: 'hint' }, hints[key]()),
-      ...(key === 'live' ? [pill('Save', () => toast('Level profile saved')), twice('reset', 'Reset level', 'Tap Reset level again to use the default', () => { resetAll(); toast('Level reset to default') })] : []),
-      ...(key === 'speed' ? [pill('Recommended', () => { const { control, path, angle, enabled } = cfg; resetAll(); Object.assign(cfg, { control, path, angle, enabled }); changed(); toast('Recommended settings applied') })] : []),
-      pill('All settings', () => toast('In the game this opens the Geode settings')))
     place(); live()
     if (at >= 0) all()[at]?.focus({ preventScroll: true })
   }
@@ -237,7 +284,6 @@ export function createPanel(host, { view, onClose, isReady, onPower }) {
     say(says.one, one); say(says.two, two)
     if (shownLog === logged) return
     shownLog = logged
-    say(says.count, `Live / ${log.length}`)
     says.feed.replaceChildren(...(log.length ? log.slice(-6).reverse().map((line) => {
       const [first, ...more] = line.split(' - ')
       return el('p', {}, first[0].toUpperCase() + first.slice(1), more.length ? el('small', {}, more.join(' - ')) : null)
@@ -246,12 +292,13 @@ export function createPanel(host, { view, onClose, isReady, onPower }) {
   let snowed = 0, last = 0
   function drawSnow(now) {
     const c = snow.getContext('2d'), dt = Math.min(0.05, (now - last) / 1000); last = now
-    if (ui.theme !== 'christmas') { if (snow.width > 1) snow.width = snow.height = 1; return }
+    if (!themeNow().snow) { if (snow.width > 1) snow.width = snow.height = 1; return }
     const ratio = Math.min(devicePixelRatio || 1, 2), w = snow.clientWidth, h = snow.clientHeight, f = flakes()
     if (snow.width !== Math.round(w * ratio) || snow.height !== Math.round(h * ratio)) { snow.width = Math.round(w * ratio); snow.height = Math.round(h * ratio) }
-    if (ui.snow.motion && !calm) snowed += dt * f.fall
+    if (ui.animations && !calm) snowed += dt * f.fall
     c.setTransform(ratio, 0, 0, ratio, 0, 0); c.clearRect(0, 0, w, h)
-    Art.snow(c, w, h, f.count, snowed, 0, f.look)
+    const count = Math.max(24, Math.round(f.count * Math.min(1, Math.max(.4, (w * h) / (620 * 650)))))
+    Art.snow(c, w, h, count, snowed, 0, f.look)
   }
   return Object.assign(self, { root, draw, live, place, drawSnow, toast })
 }

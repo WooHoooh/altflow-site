@@ -16,7 +16,7 @@ export class Flight {
   release(t) { this.assist.release(t) }
   tick(t, things, top) {
     this.count++
-    this.assist.tick(t, this.count)
+    this.assist.tick(t, this.count, things, top)
     step(this.body, this.held, this.tap, things, top)
     this.tap = false
   }

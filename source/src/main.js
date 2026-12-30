@@ -3,7 +3,7 @@ import { Art } from './art.js'
 import { TICK, step } from './physics.js'
 import { Flight, Hand, random } from './flight.js'
 import { isSpamming, makeLevel, near, partAt, rightMoment, ROAD, SPAM } from './level.js'
-import { $, calm, cfg, changed, clamp, el, flakes, look, note, onChange, store, ui } from './app.js'
+import { $, calm, cfg, changed, clamp, el, flakes, look, note, onChange, store, themeNow, themeVars, ui } from './app.js'
 import { createPanel } from './panel.js'
 import { BAD, createLabs, cross, drawAlone, drawLane, drawPath, sized } from './labs.js'
 
@@ -41,7 +41,8 @@ const was = { x: me.x, y: me.y, turn: 0 }
 // a swing that only has to stay level needs fewer taps than its speed allows
 function took() {
   const { cps } = flight.assist, n = Math.round(cps)
-  return me.mode === 'swing' && cfg.straight ? `AltFlow took over. It taps when the swing needs it, at most ${n} times a second.` : `AltFlow took over. ${n} even clicks a second from here.`
+  if (me.mode === 'swing' && cfg.straight) return `AltFlow took over. It taps when the swing needs it, at most ${n} times a second.`
+  return cfg.lookAhead ? `AltFlow took over. Up to ${n} clicks a second, faster only to dodge walls.` : `AltFlow took over. Up to ${n} clicks a second.`
 }
 
 // clicks by the time they happened at, for the two lanes under the level
@@ -128,7 +129,7 @@ function die() {
   crash = 120; flash = 1; plan = -1; ghost = null
   const { active, clicks, stoppedAt } = flight.assist
   if (active) note(`handed back - restart - ${clicks} clicks`)
-  if (!isDemo() || !cfg.enabled) say(!cfg.enabled ? 'AltFlow is off, so those were only your own clicks.' : me.mode === 'cube' ? 'The cube only needs single jumps, so do not spam here. Back to the wave.' : !cfg.on[me.mode] ? `AltFlow is off for the ${me.mode}. Turn it on in Modes.` : active ? 'AltFlow held the height it started at, and that was too close to the spikes.' : clock - stoppedAt < 1.5 ? 'You stopped between the spikes. Keep going until the road is back.' : 'Start to spam on the road, before the spikes begin.')
+  if (!isDemo() || !cfg.enabled) say(!cfg.enabled ? 'AltFlow is off, so those were only your own clicks.' : me.mode === 'cube' ? 'The cube only needs single jumps, so do not spam here. Back to the wave.' : !cfg.on[me.mode] ? `AltFlow is off for the ${me.mode}. Turn it on in Modes.` : active ? (cfg.lookAhead && (cfg.straight || me.mode === 'wave') ? 'AltFlow took over, but it began too close to the spikes to get around them.' : 'AltFlow held the height it started at, and that was too close to the spikes.') : clock - stoppedAt < 1.5 ? 'You stopped between the spikes. Keep going until the road is back.' : 'Start to spam on the road, before the spikes begin.')
   for (const list of [you, game]) if (list.at(-1)?.to === null) list.at(-1).to = clock
 }
 // a new attempt starts at the last portal, like practice mode. after the cube, the last part, it starts over
@@ -190,7 +191,7 @@ function draw() {
   } else burst(X, Y, theme)
   for (const g of gates) gate('portalF', g, () => unit * 1.12)
   if (!isStopped) progress(clamp(spot.x / map.length, 0, 1), small, low, theme)
-  if (theme.snow) { const f = flakes(); if (f.count) Art.snow(ctx, W, floor, Math.min(150, Math.round(f.count * (small || low ? 0.5 : 0.9))), calm || !ui.snow.motion ? 0 : (performance.now() / 1000) * f.fall, wind * unit, f.look) }
+  if (theme.snow) { const f = flakes(); if (f.count) Art.snow(ctx, W, floor, Math.min(150, Math.round(f.count * (small || low ? 0.5 : 0.9))), calm || !ui.animations ? 0 : (performance.now() / 1000) * f.fall, wind * unit, f.look) }
   if (flash > 0) { ctx.fillStyle = `rgb(255 255 255 / ${flash * 0.18})`; ctx.fillRect(0, 0, W, H); flash = Math.max(0, flash - 0.06) }
   tape()
 }
@@ -360,14 +361,21 @@ function snowfall(now) {
   if (now === undefined) { if (!isSnowing) { isSnowing = true; requestAnimationFrame(snowfall) } return }
   if (isDeskInView) panels[0].drawSnow(now)
   if (ui.isMenu) panels[1].drawSnow(now)
-  isSnowing = ui.theme === 'christmas' && (isDeskInView || ui.isMenu)
+  isSnowing = themeNow().snow && (isDeskInView || ui.isMenu)
   if (isSnowing) requestAnimationFrame(snowfall)
 }
 
-// ---- colours. the Christmas theme of the mod dresses the whole page
-let painted = ''
+// ---- colours. the chosen Afterflow theme dresses the panel and the page
+let painted = '', paintedTheme = ''
 function paint() {
-  root.classList.toggle('christmas', ui.theme === 'christmas')
+  const theme = themeNow(), vars = themeVars(theme)
+  root.classList.toggle('no-anim', !ui.animations)
+  const key = `${theme.name}:${ui.animations ? 'on' : 'off'}`
+  if (paintedTheme !== key) {
+    paintedTheme = key
+    const style = root.style
+    for (const [name, value] of Object.entries(vars)) style.setProperty(`--${name}`, value)
+  }
   if (!isReady || painted === look().p) return
   painted = look().p
   const level = Art.levelColor(look().level), style = root.style
@@ -404,7 +412,7 @@ document.addEventListener('click', (event) => {
 })
 
 // ---- newest version: the links always point at the latest release, this adds its number
-fetch('https://api.github.com/repos/WooHoooh/alt-flow/releases/latest').then(async (reply) => {
+if (ui.updates) fetch('https://api.github.com/repos/WooHoooh/alt-flow/releases/latest').then(async (reply) => {
   if (!reply.ok) return
   const release = await reply.json()
   for (const link of document.querySelectorAll('a[data-file]')) {

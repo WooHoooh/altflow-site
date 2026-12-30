@@ -1,12 +1,16 @@
-// AltFlow itself, ported from the mod: src/assist.hpp (Detector, Rhythm, Leveler, Tilt),
-// src/wave_assist.hpp (steered wave), src/ship_assist.hpp (Ship Assist 2.0),
+// AltFlow itself, ported from the mod: src/assist.hpp (Detector, Rhythm), src/pilot.hpp with
+// src/terrain.hpp (the look-ahead click engine), src/wave_assist.hpp (steered wave),
 // src/input_logic.hpp (input reliability and calibration) and the part of src/main.cpp that
 // decides when it takes over and hands back. The names are the same, so a change there is easy
 // to find here. Times are seconds, heights are game units (30 to a block), ticks are 1/240 of
 // a second.
+import { Guard, Pilot } from './pilot.js'
+import { BLOCK, SPIKE } from './physics.js'
+
 const clamp = (v, low, high) => Math.min(high, Math.max(low, v))
 // C++ rounds halves away from zero, Math.round rounds them up
 const lround = (v) => Math.sign(v) * Math.floor(Math.abs(v) + 0.5)
+const clone = (o) => Object.assign(Object.create(Object.getPrototypeOf(o)), o)
 
 // Watches your presses and releases and decides when you are spamming. It keeps more presses
 // than the trigger uses, so one late or early click does not stretch the hand-back wait.
@@ -99,68 +103,6 @@ export class Rhythm {
     }
     return 0
   }
-}
-
-// Keeps a flying player at the height AltFlow took over at, never clicking faster than its speed allows.
-export class Leveler {
-  constructor() { this.start(0) }
-  start(y) { this.target = this.lastY = y; this.held = false; this.sinceSwitch = 1 << 20 }
-  observe(y) {
-    let vy = y - this.lastY
-    this.lastY = y
-    if (Math.abs(vy) > 40) { this.target = y; vy = 0 }
-    this.sinceSwitch++
-    return vy
-  }
-  change(want) { this.held = want; this.sinceSwitch = 0; return want ? 1 : -1 }
-  // wave: hold while heading below the target
-  stepHold(y, up, lookahead, minTicks) {
-    const vy = this.observe(y), want = (this.target - (y + vy * lookahead)) * up > 0
-    return want !== this.held && this.sinceSwitch >= minTicks ? this.change(want) : 0
-  }
-  // UFO: a short tap whenever it is heading below the target
-  stepTap(y, up, lookahead, minGap) {
-    const vy = this.observe(y)
-    if (this.held) return this.sinceSwitch >= 1 ? this.change(false) : 0
-    const want = (this.target - (y + vy * lookahead)) * up > 0
-    return want && this.sinceSwitch >= minGap ? this.change(true) : 0
-  }
-  // swing: a tap turns gravity around, so tap whenever it is moving away from the target
-  stepFlip(y, deadzone, minGap) {
-    const vy = this.observe(y)
-    if (this.held) return this.sinceSwitch >= 1 ? this.change(false) : 0
-    const away = (y < this.target - deadzone && vy < 0) || (y > this.target + deadzone && vy > 0)
-    return away && this.sinceSwitch >= minGap ? this.change(true) : 0
-  }
-}
-
-// Climbing and falling wave spam: each click is held longer or shorter than it is released.
-export class Tilt {
-  constructor() { this.k = 1; this.sumRise = this.sumHold = 3800; this.start(0, 0) }
-  start(x, y) { this.x0 = x; this.y0 = y; this.ticks = this.heldTicks = 0 }
-  observe(x, y, held, up) {
-    this.ticks++
-    this.heldTicks += held ? 1 : 0
-    if (this.ticks < 96) return
-    const bias = (2 * this.heldTicks) / this.ticks - 1, run = x - this.x0, rise = (y - this.y0) * up, lopsided = bias * run
-    if (run > 1 && Math.abs(bias) > 0.02) {
-      const sample = rise / lopsided
-      if (Math.abs(bias) < 0.15 || (sample > 0.8 && sample < 2.6)) {
-        this.sumRise = this.sumRise * 0.92 + rise * lopsided
-        this.sumHold = this.sumHold * 0.92 + lopsided * lopsided
-        this.k = clamp(this.sumRise / this.sumHold, 0.8, 2.6)
-      }
-    }
-    this.start(x, y)
-  }
-  holdFraction(slope, up) { return clamp(0.5 + (0.5 * slope * up) / this.k, 0.12, 0.88) }
-}
-
-export function tiltStep(tilt, rhythm, down, tick, x, y, up, period, slope) {
-  if (rhythm.held !== down) { rhythm.held = down; rhythm.releaseAt = tick }
-  const action = rhythm.step(tick, period, tilt.holdFraction(slope, up), true)
-  tilt.observe(x, y, action > 0 ? true : action < 0 ? false : down, up)
-  return action
 }
 
 // Controllable wave (src/wave_assist.hpp): the share of each click you hold steers a steady
@@ -257,110 +199,6 @@ export class WaveControl {
     if (this.edgeCount === 96) { this.edges.splice(0, 48); this.edgeCount = 48 }
     this.edges.push({ t, down }); this.edgeCount++; this.lastEdge = t
   }
-}
-
-// Ship Assist 2.0 (src/ship_assist.hpp): predicts through the measured acceleration and braking
-// distance of the ship instead of only reacting to the height it already lost. Positions and
-// velocities are screen units (30 to a block) per tick, acceleration per tick squared.
-const kHoldAccelNormal = 0.108 * 0.225
-const kReleaseAccelNormal = 0.103 * 0.225
-const kHoldAccelMini = 0.127 * 0.225
-const kReleaseAccelMini = 0.122 * 0.225
-const clampTps = (tps) => Number.isFinite(tps) ? clamp(tps, 30, 4000) : 240
-const minDwellFor = (periodTicks) => Math.max(1, lround(clamp(Number.isFinite(periodTicks) ? periodTicks : 12, 2, 100000) * 0.5))
-
-export class ShipControl {
-  constructor() { this.reset() }
-  reset() {
-    this.valid = false; this.targetY = 0; this.lastY = 0; this.haveLastY = false
-    this.vy = 0; this.prevObs = 0; this.havePrevObs = false
-    this.up = 1; this.lastUp = 1; this.periodTicks = 12; this.tps = 240; this.mini = false
-    this.minDwell = 6; this.latency = 2; this.held = false; this.nextApplied = false; this.sinceSwitch = 0
-    this.pending = new Array(8).fill(false); this.aHold = kHoldAccelNormal; this.aRelease = kReleaseAccelNormal
-  }
-  // begin holding `y` steady. alreadyDown matches the click that triggered the takeover.
-  start(y, up, periodTicks, tps, mini = false, alreadyDown = true, latencyTicks = 2) {
-    this.valid = Number.isFinite(y)
-    if (!this.valid) return
-    this.targetY = y; this.lastY = y; this.up = up < 0 ? -1 : 1; this.lastUp = this.up
-    this.periodTicks = Math.max(2, Number.isFinite(periodTicks) ? periodTicks : 12)
-    this.tps = clampTps(tps); this.mini = mini; this.minDwell = minDwellFor(this.periodTicks)
-    this.latency = clamp(lround(Number.isFinite(latencyTicks) ? latencyTicks : 2), 0, 8)
-    this.held = alreadyDown; this.sinceSwitch = 1 << 20
-    this.vy = 0; this.prevObs = 0; this.havePrevObs = false; this.haveLastY = true; this.nextApplied = alreadyDown
-    this.pending = new Array(8).fill(alreadyDown)
-    this.resetAccelDefaults()
-  }
-  resetAccelDefaults() {
-    const scale = (240 / this.tps) ** 2
-    this.aHold = (this.mini ? kHoldAccelMini : kHoldAccelNormal) * scale
-    this.aRelease = (this.mini ? kReleaseAccelMini : kReleaseAccelNormal) * scale
-  }
-  updateMode(up, periodTicks, tps, mini) {
-    this.up = up < 0 ? -1 : 1
-    this.periodTicks = clamp(Number.isFinite(periodTicks) ? periodTicks : 12, 2, 100000)
-    this.minDwell = minDwellFor(this.periodTicks)
-    const newTps = clampTps(tps)
-    if (Math.abs(newTps - this.tps) > 0.5) {
-      const scale = this.tps / newTps
-      this.aHold *= scale * scale; this.aRelease *= scale * scale; this.vy *= scale
-      this.prevObs = 0; this.havePrevObs = false; this.tps = newTps
-    }
-    if (mini !== this.mini) {
-      this.aHold *= (mini ? kHoldAccelMini : kHoldAccelNormal) / (this.mini ? kHoldAccelMini : kHoldAccelNormal)
-      this.aRelease *= (mini ? kReleaseAccelMini : kReleaseAccelNormal) / (this.mini ? kReleaseAccelMini : kReleaseAccelNormal)
-      this.mini = mini
-    }
-  }
-  // one tick of control: +1 press, -1 release, 0 keep. Velocity is measured from consecutive y.
-  step(y, up, periodTicks, tps, mini) {
-    if (!this.valid || !Number.isFinite(y)) return 0
-    this.updateMode(up, periodTicks, tps, mini)
-    if (!this.haveLastY) { this.lastY = y; this.haveLastY = true; return 0 }
-    const dy = y - this.lastY, teleport = 40 * (240 / this.tps)
-    if (!Number.isFinite(dy) || Math.abs(dy) > teleport) { // portal, respawn or teleport: hold the new height
-      this.targetY = y; this.lastY = y; this.vy = 0; this.prevObs = 0; this.havePrevObs = false; this.lastUp = this.up
-      return 0
-    }
-    const upChanged = this.lastUp !== this.up
-    this.lastUp = this.up
-    const observed = dy
-    this.vy = this.havePrevObs ? this.vy * 0.30 + observed * 0.70 : observed
-    if (this.havePrevObs && !upChanged) { // learn the real hold and release acceleration
-      const tpsScale = (240 / this.tps) ** 2
-      const baseHold = (this.mini ? kHoldAccelMini : kHoldAccelNormal) * tpsScale
-      const baseRelease = (this.mini ? kReleaseAccelMini : kReleaseAccelNormal) * tpsScale
-      const cap = (this.mini ? 9.412 * 0.225 : 8.0 * 0.225) * (240 / this.tps)
-      if (Math.abs(observed) < cap * 0.985) {
-        const dv = observed - this.prevObs, accel = (this.nextApplied ? dv : -dv) * this.up
-        const base = this.nextApplied ? baseHold : baseRelease
-        if (Number.isFinite(accel) && accel > 0 && accel >= base * 0.20 && accel <= base * 5.0) {
-          if (this.nextApplied) this.aHold += (accel - this.aHold) * 0.25
-          else this.aRelease += (accel - this.aRelease) * 0.25
-        }
-      }
-    }
-    this.prevObs = observed; this.havePrevObs = true; this.lastY = y
-    // project through the commands already sent, then decide the next one
-    let e = (y - this.targetY) * this.up, v = this.vy * this.up
-    for (let i = 0; i < this.latency; i++) { v += this.pending[i] ? this.aHold : -this.aRelease; e += v }
-    const wantPress = this.shouldPress(e, v)
-    this.sinceSwitch++
-    if (this.sinceSwitch > (1 << 20)) this.sinceSwitch = 1 << 20
-    let action = 0
-    if (wantPress !== this.held && this.sinceSwitch >= this.minDwell) { this.held = wantPress; this.sinceSwitch = 0; action = this.held ? 1 : -1 }
-    this.nextApplied = this.latency > 0 ? this.pending[0] : this.held
-    if (this.latency > 0) {
-      for (let i = 0; i + 1 < this.latency; i++) this.pending[i] = this.pending[i + 1]
-      this.pending[this.latency - 1] = this.held
-    }
-    return action
-  }
-  shouldPress(e, v) {
-    if (v >= 0) return e + (v * v) / (2 * this.aRelease) <= 0
-    return e - (v * v) / (2 * this.aHold) <= 0
-  }
-  drift(y) { return y - this.targetY } // positive = above the target
 }
 
 // ---- input reliability and calibration (src/input_logic.hpp)
@@ -480,11 +318,13 @@ export const MODES = ['cube', 'ship', 'ball', 'ufo', 'wave', 'robot', 'spider', 
 const FLYING = ['ship', 'wave', 'ufo', 'swing']
 // the defaults in mod.json
 export const defaults = () => ({
-  enabled: true, trigger: 8, quick: false, handBack: 'quick', straight: true, match: false, hold: 50,
+  enabled: true, trigger: 8, quick: false, handBack: 'quick', straight: true, lookAhead: true, match: false, hold: 50,
   ship: 20, wave: 15, ufo: 12, swing: 12, other: 10,
   control: false, path: 'level', angle: 20,
   on: { cube: false, ship: true, ball: false, ufo: true, wave: true, robot: false, spider: false, swing: true },
 })
+// the gameplay settings the Recommended preset puts back (kPresetKeys in panel.cpp)
+export const PRESET_KEYS = ['trigger', 'quick', 'straight', 'lookAhead', 'match', 'hold', 'ship', 'wave', 'ufo', 'swing', 'other']
 export const speedKey = (mode) => (FLYING.includes(mode) ? mode : 'other')
 const tiltOf = (cfg, mode) => (mode !== 'wave' ? 0 : cfg.path === 'up' ? 1 : cfg.path === 'down' ? -1 : 0)
 const slopeOf = (cfg, tilt) => tilt * Math.tan((cfg.angle * Math.PI) / 180)
@@ -494,21 +334,24 @@ const slopeOf = (cfg, tilt) => tilt * Math.tan((cfg.angle * Math.PI) / 180)
 export class Assist {
   constructor(cfg, body, { send = () => {}, note = () => {} } = {}) {
     Object.assign(this, { cfg, body, onSend: send, note })
-    this.detector = new Detector(); this.wave = new WaveControl()
-    this.ship = new ShipControl(); this.input = new InputMonitor()
+    this.detector = new Detector(); this.wave = new WaveControl(); this.input = new InputMonitor()
+    this.pilot = new Pilot(); this.guard = new Guard()
     this.clear()
   }
   // a new attempt forgets everything
   clear() {
-    this.detector.reset(); this.wave.reset(); this.ship.reset(); this.input.reset()
-    this.rhythm = new Rhythm(); this.level = new Leveler(); this.tilt = new Tilt()
+    this.detector.reset(); this.wave.reset(); this.input.reset(); this.pilot.reset(); this.guard.reset()
+    this.rhythm = new Rhythm()
     this.active = this.down = this.userHeld = false
-    this.cps = this.clicks = this.since = this.prevTilt = 0
+    this.cps = this.clicks = this.since = 0
     this.stoppedAt = -1e9; this.lastMode = null
+    this.sinceSwitch = 1 << 20
+    this.motion = { x: 0, y: 0, dx: 0, dy: 0, known: false, jumped: false }
   }
   get height() { return (this.body.y + 0.5) * 30 }
   get along() { return this.body.x * 30 }
   send(down, countAsAssist = true, t = 0) {
+    if (down !== this.down) this.sinceSwitch = 0
     this.down = down
     if (countAsAssist) {
       this.clicks += down ? 1 : 0
@@ -517,6 +360,27 @@ export class Assist {
     this.onSend(down)
   }
   speed(mode) { return this.cfg.match ? clamp(this.detector.rate(), 2, 60) : this.cfg[speedKey(mode)] }
+
+  // The assist takes the button. `clicked`: your press started it and counts as its first click.
+  // Otherwise a portal brought you into a mode it helps in while you were spamming.
+  takeOver(mode, t, tick, needed, clicked) {
+    const { cfg, body } = this, { up } = body, steer = mode === 'wave' && cfg.control, tilt = tiltOf(cfg, mode)
+    this.active = true
+    this.cps = this.speed(mode)
+    this.rhythm.start(tick)
+    if (steer) this.wave.pause() // the first steered tick takes the button from the click
+    else if (clicked) this.rhythm.step(tick, 240 / this.cps, cfg.hold / 100)
+    this.pilot.reset(); this.guard.reset()
+    this.input.assistStart(t)
+    if (clicked) this.input.assistClick(t)
+    this.input.setTargetCps(this.cps)
+    this.down = clicked || this.userHeld
+    this.sinceSwitch = 1 << 20 // the pilot may let go of your click at once
+    this.since = t; this.clicks = clicked ? 1 : 0; this.lastMode = mode
+    const level = !steer && tilt === 0 && cfg.straight && FLYING.includes(mode)
+    const how = steer ? ', steering' : tilt > 0 ? ', climbing' : tilt < 0 ? ', falling' : level ? ', flying straight' : ''
+    this.note(`took over at ${this.detector.rate(needed).toFixed(0)} cps - ${mode}${how}`)
+  }
 
   press(t, tick) {
     const { cfg, body, detector } = this
@@ -528,22 +392,7 @@ export class Assist {
       // right after a hand-back two quick clicks pick it straight back up
       const needed = cfg.quick || t - this.stoppedAt < 0.4 ? 2 : 3
       if (!this.active && cfg.enabled && cfg.on[body.mode] && detector.spamming(cfg.trigger, needed)) {
-        const { mode, up } = body, steer = mode === 'wave' && cfg.control, tilt = tiltOf(cfg, mode)
-        this.active = true
-        this.cps = this.speed(mode)
-        this.prevTilt = tilt
-        this.rhythm.start(tick)
-        // the click that started it is its first click, so there is no gap
-        if (steer) this.wave.pause()
-        else this.rhythm.step(tick, 240 / this.cps, tilt ? this.tilt.holdFraction(slopeOf(cfg, tilt), up) : cfg.hold / 100, tilt !== 0)
-        this.level.start(this.height); this.level.change(true)
-        this.tilt.start(this.along, this.height)
-        this.ship.reset()
-        if (mode === 'ship' && cfg.straight && tilt === 0) this.ship.start(this.height, up, 240 / this.cps, 240, false, true, 0)
-        this.input.assistStart(t); this.input.assistClick(t); this.input.setTargetCps(this.cps)
-        this.since = t; this.clicks = 1; this.lastMode = mode; this.down = true
-        const how = steer ? ', steering' : tilt > 0 ? ', climbing' : tilt < 0 ? ', falling' : cfg.straight && FLYING.includes(mode) ? ', flying straight' : ''
-        this.note(`took over at ${detector.rate(needed).toFixed(0)} cps - ${mode}${how}`)
+        this.takeOver(body.mode, t, tick, needed, true)
         this.onSend(true)
       } else if (!this.active) this.onSend(true)
     } else if (!this.active) this.onSend(true)
@@ -559,52 +408,110 @@ export class Assist {
   stop(why, t) {
     if (!this.active) return
     this.active = false
-    this.wave.pause(); this.ship.reset(); this.input.assistStop()
+    this.wave.pause(); this.pilot.reset(); this.guard.reset(); this.input.assistStop()
     this.stoppedAt = t
     if (!why && !this.input.held && this.input.hasTime) this.input.noteHandBack(t - this.input.lastTime)
     this.note(`handed back${why} - ${(t - this.since).toFixed(1)}s - ${this.clicks} clicks`)
     if (this.down !== this.userHeld) this.send(this.userHeld, false)
   }
+
+  // where the player was and how it moved since the last tick
+  seeMotion() {
+    const x = this.body.x * 30, y = (this.body.y + 0.5) * 30, m = this.motion
+    if (!m.known) { m.x = x; m.y = y; m.dx = 0; m.dy = 0; m.jumped = false; m.known = true; return }
+    const stepX = x - m.x, stepY = y - m.y
+    m.jumped = Math.abs(stepX) > 30 || Math.abs(stepY) > 40
+    m.dy = !m.jumped ? stepY : 0
+    if (!m.jumped && Math.abs(stepX) > 0.1) m.dx = stepX
+    m.x = x; m.y = y
+  }
+  // what the pilot and the guard see of the game in one tick
+  sightOf(mode, slope) {
+    const m = this.motion, dx = Math.max(0.1, Math.abs(m.dx)), up = this.body.up < 0 ? -1 : 1
+    return {
+      state: { x: m.x, y: m.y, v: m.dy, held: this.down, since: this.sinceSwitch },
+      craft: { craft: mode, mini: false, up, dx, rise: dx, half: mode === 'wave' ? 5 : 15, tps: 240 },
+      course: { y: 0, slope, period: 240 / this.cps },
+    }
+  }
+  // the walls ahead, from the blocks and spikes of the level (src/terrain.hpp in the mod)
+  wallsFor(things, top, half) {
+    const walls = []
+    for (const o of things) {
+      const base = o.y || 0, x = o.x * BLOCK
+      if (o.w) walls.push({ l: x, r: x + o.w * BLOCK, b: base * BLOCK, t: (base + o.h) * BLOCK })
+      else walls.push({ l: (o.x + SPIKE.left) * BLOCK, r: (o.x + SPIKE.right) * BLOCK, b: (base + SPIKE.low) * BLOCK, t: (base + SPIKE.high) * BLOCK })
+    }
+    return { walls, lo: half, hi: top === Infinity ? 1e6 : top * BLOCK - half }
+  }
+  // The pilot has the button: a line to fly on, and the clicks that stay on it without touching anything.
+  flyTick(mode, tick, t, things, top, slope) {
+    if (!this.pilot.running || this.motion.jumped) this.pilot.start(this.motion.y)
+    const s = this.sightOf(mode, slope)
+    let walls = [], lo = -1e6, hi = 1e6
+    if (this.cfg.lookAhead && this.pilot.needsLook(s.state, s.craft, s.course)) ({ walls, lo, hi } = this.wallsFor(things, top, s.craft.half))
+    const want = this.pilot.step(s.state, s.craft, s.course, walls, lo, hi)
+    return want === this.down ? 0 : want ? 1 : -1
+  }
+  // Clicks that are not the pilot's (`action`): they pass while they leave a way through the walls
+  // ahead. `later(i, down)` plays them on: what they do i steps from now.
+  guardTick(mode, tick, t, things, top, action, slope, later, steered) {
+    if (!this.cfg.lookAhead) {
+      this.guard.reset(); this.pilot.reset()
+      return action
+    }
+    if (this.guard.tick()) {
+      const s = this.sightOf(mode, slope)
+      const { walls, lo, hi } = this.wallsFor(things, top, s.craft.half)
+      const clicks = (i, down) => { const act = i === 0 ? action : later(i, down); return act ? act > 0 : down }
+      this.guard.look(s.state, s.craft, s.course, clicks, walls, lo, hi, steered)
+      if (!this.guard.taken()) this.pilot.reset() // the next time it starts from the height it finds
+    }
+    return this.guard.taken() ? this.flyTick(mode, tick, t, things, top, this.guard.slope) : action
+  }
+  // One tick of the assist: +1 press, -1 release, 0 nothing. Your own steering, the pilot, or a steady rhythm.
+  stepAssist(tick, t, things, top) {
+    const { cfg, body } = this, { mode } = body, period = 240 / this.cps
+    // Controllable wave: your own clicks set the target hold share and the pulse train follows it.
+    if (mode === 'wave' && cfg.control) {
+      const up = body.up < 0 ? -1 : 1
+      const action = this.wave.step(tick, t, period, this.down)
+      const share = this.wave.lastDuty
+      const wave = clone(this.wave)
+      return this.guardTick(mode, tick, t, things, top, action, (2 * share - 1) * up, (i, down) => wave.step(tick + i, t + i / 240, period, down), true)
+    }
+    this.wave.pause() // any other mode uses the automatic paths below
+    const tilt = tiltOf(cfg, mode)
+    if (FLYING.includes(mode) && (cfg.straight || tilt)) return this.flyTick(mode, tick, t, things, top, slopeOf(cfg, tilt))
+    if (this.rhythm.held !== this.down) { this.rhythm.held = this.down; this.rhythm.releaseAt = tick }
+    const action = this.rhythm.step(tick, period, cfg.hold / 100)
+    if (FLYING.includes(mode)) {
+      const rhythm = clone(this.rhythm)
+      return this.guardTick(mode, tick, t, things, top, action, 0, (i) => rhythm.step(tick + i, period, cfg.hold / 100), false)
+    }
+    this.pilot.reset()
+    return action
+  }
   // once per tick, before the player moves
-  tick(t, tick) {
-    if (!this.active) return
+  tick(t, tick, things = [], top = Infinity) {
+    this.seeMotion()
+    if (this.sinceSwitch < 1 << 20) this.sinceSwitch++
     const { cfg, body } = this, { mode } = body
+    // you are spamming already and a portal puts you into a mode it helps in: no need to wait for more clicks
+    if (!this.active && cfg.enabled && cfg.on[mode] && this.detector.spamming(cfg.trigger, 3) && this.detector.alive(t, cfg.trigger)) this.takeOver(mode, t, tick, 3, false)
+    if (!this.active) return
     if (!cfg.enabled) { this.stop(' - switched off', t); return }
     if (!cfg.on[mode]) { this.stop(` - ${mode} is off`, t); return }
     this.cps = this.speed(mode)
     this.input.setTargetCps(this.cps)
     if (mode !== this.lastMode) { this.note(`${this.lastMode} -> ${mode} - ${this.cps.toFixed(0)} cps`); this.lastMode = mode }
     const steer = mode === 'wave' && cfg.control
+    // A steered wave hands back when your finger rests in one state. Every other mode hands back
+    // when you stop spamming.
     const isOver = steer ? this.wave.idle(t, 1 / Math.max(1, this.cps)) : !this.detector.alive(t, cfg.trigger)
     if (isOver) { this.stop('', t); return }
-    const action = this.act(tick, t)
+    const action = this.stepAssist(tick, t, things, top)
     if (action) this.send(action > 0, true, t)
-  }
-  act(tick, t) {
-    const { cfg, body } = this, { mode, up } = body, period = 240 / this.cps
-    if (mode !== 'ship' || !cfg.straight) this.ship.reset()
-    if (mode === 'wave' && cfg.control) return this.wave.step(tick, t, period, this.down)
-    this.wave.pause() // any other mode uses the automatic paths below
-    const tilt = tiltOf(cfg, mode), y = this.height
-    if (tilt !== this.prevTilt) {
-      if (tilt === 0) this.level.start(y)
-      else this.tilt.start(this.along, y)
-      this.prevTilt = tilt
-    }
-    if (tilt) return tiltStep(this.tilt, this.rhythm, this.down, tick, this.along, y, up, period, slopeOf(cfg, tilt))
-    if (cfg.straight && FLYING.includes(mode)) {
-      if (mode === 'ship') { // Ship Assist 2.0
-        if (!this.ship.valid) this.ship.start(y, up, period, 240, false, this.down, 0)
-        return this.ship.step(y, up, period, 240, false)
-      }
-      this.level.held = this.down
-      const halfway = Math.max(1, lround(period / 2)), gap = Math.max(2, lround(period))
-      if (mode === 'wave') return this.level.stepHold(y, up, 1, halfway)
-      if (mode === 'ufo') return this.level.stepTap(y, up, 12, gap)
-      return this.level.stepFlip(y, 2, gap)
-    }
-    if (this.rhythm.held !== this.down) { this.rhythm.held = this.down; this.rhythm.releaseAt = tick }
-    return this.rhythm.step(tick, period, cfg.hold / 100)
   }
   // which way the wave is bending: +1 climbing, -1 falling
   bend(t) {
@@ -625,7 +532,7 @@ export class Assist {
     }
     if (active) {
       if (mode === 'wave' && cfg.control) { calib.waveReady = true; calib.waveHold = this.wave.duty(t); calib.waveSlope = this.wave.requestedScreenSlope(body.up) }
-      if (mode === 'ship' && cfg.straight && this.ship.valid) { calib.driftReady = true; calib.shipDrift = this.ship.drift(this.height) }
+      if (mode === 'ship' && cfg.straight && this.pilot.running) { calib.driftReady = true; calib.shipDrift = this.height - this.pilot.line }
     }
     return { active, dir, isLevel, mode, isModeOn: cfg.on[mode], cps: this.cps, yours: this.detector.alive(t, 1) ? this.detector.rate() : 0, calib }
   }

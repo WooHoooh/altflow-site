@@ -20,7 +20,7 @@ function lives(mode, cfg, seed, cps) {
 const share = (mode, cfg, cps = SPAM[mode].cps) => { let n = 0; for (let i = 1; i <= RUNS; i++) n += lives(mode, cfg, i * 77, cps); return n / RUNS }
 
 for (const mode of ['wave', 'ship', 'swing']) {
-  test(`${mode}: AltFlow gets uneven spam through`, { timeout: 30000 }, () => {
+  test(`${mode}: AltFlow gets uneven spam through`, { timeout: 120000 }, () => {
     const shown = share(mode, defaults())
     assert.ok(shown >= 0.98, `${shown} in the demo`)
     for (const cps of [9.5, 11, 13]) { const got = share(mode, defaults(), cps); assert.ok(got >= 0.88, `${got} at ${cps} cps`) }

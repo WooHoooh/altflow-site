@@ -11,7 +11,7 @@ const TURN = (Math.PI / 0.433333) * TICK, SETTLE = 0.118, SIDE = Math.PI / 2
 // a player still lands when it is up to 10 units too low, and only its small middle dies in a block
 const LEDGE = 10 / BLOCK, CORE = 0.15
 // a spike only hurts in a box of 6 by 12 units in its middle
-const SPIKE = { left: 0.4, right: 0.6, low: 0.3, high: 0.7 }
+export const SPIKE = { left: 0.4, right: 0.6, low: 0.3, high: 0.7 }
 const FLOOR = 0
 // the game keeps three decimals of the speed
 const round = (v) => Math.round(v * 1000) / 1000

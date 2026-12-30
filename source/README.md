@@ -34,7 +34,7 @@ bun run test
 ```
 
 Flies the level hundreds of times and checks that uneven spam crashes in the
-tunnels and that the same spam gets through with AltFlow. Run it after a change
+tunnels and that the same spam with AltFlow gets through. Run it after a change
 to the level, the physics or the port of the mod.
 
 ## Project layout
@@ -42,10 +42,14 @@ to the level, the physics or the port of the mod.
 - `index.html` — the words of the page.
 - `src/main.js` — the playable level at the top, keys, pause menu, install tabs.
 - `src/assist.js` — AltFlow itself, ported from `src/assist.hpp`,
-  `src/wave_assist.hpp`, `src/ship_assist.hpp`, `src/input_logic.hpp` and
-  `src/main.cpp` of the mod. When the mod changes how it takes over, clicks,
-  steers, ships or hands back, change it here too. The defaults of `mod.json`
-  are here as well.
+  `src/wave_assist.hpp`, `src/input_logic.hpp` and `src/main.cpp` of the mod.
+  When the mod changes how it takes over, clicks, steers or hands back, change
+  it here too. The defaults of `mod.json` are here as well.
+- `src/pilot.js` — the look-ahead click engine, ported from `src/pilot.hpp` of
+  the mod. It plans with the level's own movement rules from `src/physics.js`
+  and reads the blocks and spikes of the level (the mod reads the game with
+  `src/terrain.hpp`). It uses fewer copies per tick than the mod so it stays
+  smooth in the browser.
 - `src/physics.js` — how the player moves, 240 ticks a second. The cube comes
   from afterflow.org. The wave is exact, ship and swing are close to the
   game but not a copy.
@@ -53,12 +57,14 @@ to the level, the physics or the port of the mod.
   plays the demo.
 - `src/level.js` — the level.
 - `src/labs.js` — the drawings in How it works, Speeds and Wave.
-- `src/panel.js` — the panel, rebuilt from `src/panel.cpp` of the mod,
-  including the Stats page.
-- `src/app.js` — settings, theme and log that all of these share.
+- `src/panel.js` — the panel, rebuilt from `src/panel.cpp` and the themes of
+  Afterflow UI (`external/afterflow-ui/include/afterflow-ui/theme.hpp` of the
+  mod): six pages (Live, Speed, Modes, Saved, Stats, Settings), 22 themes,
+  questions before a delete or reset, and the quick tour.
+- `src/app.js` — settings, themes and log that all of these share.
 - `src/art.js`, `src/gd.js` — draw with the game art in `public/gd/`, taken over
   from afterflow.org.
-- `src/style.css` — styles. The colours are the ones of the mod's panel.
+- `src/style.css` — styles. The colours come from the chosen Afterflow theme.
 - `test/` — the level test.
 - `worker/index.js`, `deploy.json` — Freebuff Sites entrypoint and config.
 
@@ -72,7 +78,7 @@ change to `source/` lands on `main`.
 ## Content to keep current
 
 - Download links always point at the latest GitHub release and the page reads
-  its version number from GitHub. `v2.15.0` in `index.html` and `src/app.js` is
+  its version number from GitHub. `v2.16.0` in `index.html` and `src/app.js` is
   only shown when GitHub cannot be reached. Check it when a new release is out.
 - The game and Geode versions are in the install section of `index.html`.
 - The file names must stay `lumin.altflow.geode` and
